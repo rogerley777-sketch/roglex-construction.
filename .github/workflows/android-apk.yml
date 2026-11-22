@@ -17,8 +17,8 @@ jobs:
           java-version: '21'
       - name: Restore ROGLEX web source
         run: |
-          test -f ROGLEX_V1773_WEB_SOURCE.zip
-          unzip -o ROGLEX_V1773_WEB_SOURCE.zip -d .
+          test -f ROGLEX_V1773_PORTADA_PRO.zip
+          unzip -o ROGLEX_V1773_PORTADA_PRO.zip -d .
       - name: Install dependencies
         run: npm install
       - name: Create Android project if missing
