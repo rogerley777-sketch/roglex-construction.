@@ -23,28 +23,29 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import re
           p=Path('www/index.html')
           s=p.read_text()
-          css="""
-          /* Exact owner-approved ROGLEX cover, displayed whole without cropping */
-          #roglex-welcome{position:fixed;inset:0;z-index:99999;background:#06101d;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;box-sizing:border-box}
-          #roglex-welcome img{display:block;width:100%;height:calc(100dvh - 82px);object-fit:contain;object-position:center}
+          css = """<style id="roglex-approved-cover-style">
+          #roglex-welcome{position:fixed;inset:0;z-index:2147483647;background:#06101d;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;box-sizing:border-box}
+          #roglex-welcome img{display:block;width:100%;height:calc(100dvh - 76px);object-fit:contain;object-position:center}
           #roglex-welcome button{flex:0 0 54px;width:min(100%,520px);margin-top:8px;border:1px solid #f4bd32;border-radius:12px;background:linear-gradient(110deg,#f4bd32,#e98716);color:#101827;font-size:16px;font-weight:900;letter-spacing:.04em}
           #roglex-welcome[hidden]{display:none}
-          @media(min-width:700px){#roglex-welcome img{height:calc(100dvh - 90px);width:auto;max-width:100%}}
-          """
-          mark='/* ROGLEX V177.3 — portada comercial aprobada */'
-          if '#roglex-welcome{' not in s:
-              assert mark in s
-              s=s.replace(mark,css+'\\n'+mark,1)
-          overlay='<div id="roglex-welcome" role="dialog" aria-label="Portada ROGLEX Construction"><img src="./roglex-cover.jpg" alt="Portada oficial ROGLEX Construction V177.3: Control total de tu obra y módulos completos"><button type="button" onclick="document.getElementById(\\'roglex-welcome\\').hidden=true">ENTRAR A ROGLEX</button></div>\\n'
+          </style>"""
+          if 'roglex-approved-cover-style' not in s:
+              s=s.replace('</head>',css+'\\n</head>',1)
+          overlay = """<div id="roglex-welcome" role="dialog" aria-label="Portada ROGLEX Construction"><img src="./roglex-cover.jpg" alt="Portada oficial ROGLEX Construction completa"><button type="button" onclick="document.getElementById('roglex-welcome').hidden=true">ENTRAR A ROGLEX</button></div>"""
           if 'id="roglex-welcome"' not in s:
-              assert '<body>' in s
-              s=s.replace('<body>','<body>\\n'+overlay,1)
+              m=re.search(r'<body[^>]*>',s,re.I)
+              if not m:
+                  raise SystemExit('No se encontró la etiqueta body en www/index.html')
+              s=s[:m.end()]+'\\n'+overlay+'\\n'+s[m.end():]
+          if not Path('www/roglex-cover.jpg').is_file():
+              raise SystemExit('No se encontró www/roglex-cover.jpg')
           p.write_text(s)
           sw=Path('www/sw.js')
           if sw.exists():
-              sw.write_text(sw.read_text().replace('roglex-construction-v1773-cover1','roglex-construction-v1773-cover2'))
+              sw.write_text(sw.read_text().replace('roglex-construction-v1773-cover1','roglex-construction-v1773-cover3'))
           PY
       - name: Install dependencies
         run: npm install
