@@ -17,8 +17,11 @@ jobs:
           java-version: '21'
       - name: Restore ROGLEX web source
         run: |
-          test -f ROGLEX_V1773_PORTADA_PRO.zip
-          unzip -o ROGLEX_V1773_PORTADA_PRO.zip -d .
+          test -f ROGLEX_V1773_WEB_SOURCE.zip
+          test -f ROGLEX_V1773_PORTADA_APROBADA_COMPLETA.zip
+          unzip -o ROGLEX_V1773_WEB_SOURCE.zip -d .
+          unzip -p ROGLEX_V1773_PORTADA_APROBADA_COMPLETA.zip www/roglex-cover.jpg > www/roglex-cover.jpg
+          test -s www/roglex-cover.jpg
       - name: Put the exact approved full cover first on app launch
         run: |
           python3 - <<'PY'
