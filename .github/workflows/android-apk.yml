@@ -54,7 +54,9 @@ jobs:
       - name: Require authenticated ROGLEX account and company membership
         run: python3 .github/scripts/apply-auth-gate.py
       - name: Install dependencies
-        run: npm install
+        run: |
+          npm install
+          npm install @capacitor/app@^7.4.3 @capacitor/browser@^7.4.3
       - name: Create Android project if missing
         run: |
           if [ ! -d android ]; then npx cap add android; fi
@@ -305,6 +307,19 @@ jobs:
           p.write_text(s)
           sw=Path('www/sw.js')
           if sw.exists(): sw.write_text(sw.read_text().replace('roglex-construction-v1773','roglex-construction-v1773-connection5'))
+          PY
+      - name: Register the existing Supabase OAuth callback for Android
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('android/app/src/main/AndroidManifest.xml')
+          s=p.read_text()
+          marker='</activity>'
+          intent='<intent-filter android:autoVerify="false"><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="com.roglexconstruction.app.test5" android:host="login-callback"/></intent-filter>'
+          if 'android:host="login-callback"' not in s:
+              if marker not in s: raise SystemExit('No se encontró activity principal en AndroidManifest.xml')
+              s=s.replace(marker,intent+'\\n    '+marker,1)
+          p.write_text(s)
           PY
       - name: Sync web app
         run: npx cap sync android
