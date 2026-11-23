@@ -23,6 +23,11 @@ jobs:
     if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
+      - name: Preparar repositorio para publicar la versión
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: true
       - name: Comprobar que existe la firma oficial configurada
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -92,12 +97,6 @@ jobs:
           path: signed/ROGLEX-ANDROID-OFICIAL.apk
           if-no-files-found: error
           retention-days: 90
-
-      - name: Preparar repositorio para publicar la versión
-        uses: actions/checkout@v4
-        with:
-          ref: main
-          persist-credentials: true
 
       - name: Publicar versión oficial recuperable
         env:
