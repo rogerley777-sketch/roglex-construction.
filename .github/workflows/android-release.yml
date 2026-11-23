@@ -48,20 +48,28 @@ jobs:
             exit 1
           fi
 
+      - name: Identificar la compilación aprobada
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ '${{ github.event_name }}' == 'workflow_run' ]]; then
+            RUN_ID='${{ github.event.workflow_run.id }}'
+          else
+            RUN_ID="$(gh api 'repos/${{ github.repository }}/actions/workflows/android-apk.yml/runs?branch=main&status=success&per_page=1' --jq '.workflow_runs[0].id')"
+          fi
+          test -n "$RUN_ID" && test "$RUN_ID" != "null"
+          echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
+
       - name: Descargar el APK de la compilación aprobada
-        if: ${{ github.event_name == 'workflow_run' }}
         uses: actions/download-artifact@v4
         with:
           name: ROGLEX-V1773-debug-APK
           path: input
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          run-id: ${{ github.event.workflow_run.id }}
-
-      - name: Rechazar ejecución manual sin APK de entrada
-        if: ${{ github.event_name == 'workflow_dispatch' }}
-        run: |
-          echo 'Ejecuta primero Build ROGLEX Android APK en main; luego se firma automáticamente.'
-          exit 1
+          run-id: ${{ steps.source.outputs.run_id }}
 
       - name: Firmar y verificar APK con la clave protegida
         env:
