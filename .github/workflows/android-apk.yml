@@ -301,7 +301,7 @@ jobs:
           })();
           </script>"""
           if 'roglex-connection-center-v5' not in s:
-              s=s.replace('</head>',script+'\\n</head>',1)
+              s=s.replace('</head>',script+'\n</head>',1)
           p.write_text(s)
           sw=Path('www/sw.js')
           if sw.exists(): sw.write_text(sw.read_text().replace('roglex-construction-v1773','roglex-construction-v1773-connection5'))
