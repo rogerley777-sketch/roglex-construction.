@@ -179,6 +179,50 @@ jobs:
           sw=Path('www/sw.js')
           if sw.exists(): sw.write_text(sw.read_text().replace('roglex-construction-v1773','roglex-construction-v1773-visual3'))
           PY
+      - name: Apply clear high-contrast style to authenticated ROGLEX modules
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('www/index.html')
+          s=p.read_text()
+          css = """<style id="roglex-authenticated-ui-v4">
+          /* Only the application workspace: preserve the approved cover and login card. */
+          #view>section:not([style*="linear-gradient"]) {color:#17283b!important}
+          #view>section:not([style*="linear-gradient"]) p,
+          #view>section:not([style*="linear-gradient"]) label,
+          #view>section:not([style*="linear-gradient"]) small,
+          #view>section:not([style*="linear-gradient"]) li,
+          #view>section:not([style*="linear-gradient"]) td,
+          #view>section:not([style*="linear-gradient"]) th,
+          #view>section:not([style*="linear-gradient"]) span {opacity:1!important}
+          #view .stat-card,#view [class*="stat"],#view [class*="metric"],#view [class*="kpi"]{background:#fff!important;color:#17283b!important;border:1px solid #c8d2dd!important;box-shadow:0 2px 9px #10243b12!important}
+          #view .stat-card *,#view [class*="stat"] *,#view [class*="metric"] *,#view [class*="kpi"] *{opacity:1!important}
+          #view .stat-card p,#view .stat-card span,#view [class*="stat"] p,#view [class*="stat"] span,#view [class*="metric"] *,#view [class*="kpi"] *{color:#34495e!important}
+          #view .stat-card strong,#view .stat-card b,#view [class*="stat"] strong,#view [class*="stat"] b{color:#10243b!important;font-weight:800!important}
+          #view .stat-card .value,#view [class*="stat"] .value,#view [class*="metric"] .value,#view [class*="kpi"] .value{color:#10243b!important;font-size:25px!important;font-weight:800!important}
+          #view button:not(:disabled),#view .btn:not(:disabled){background:#10243b!important;color:#fff!important;border:1px solid #10243b!important;text-shadow:none!important;opacity:1!important;min-height:42px!important}
+          #view button.primary:not(:disabled),#view .btn-primary:not(:disabled){background:#e8ad27!important;color:#17283b!important;border-color:#d49b17!important}
+          #view button.danger:not(:disabled),#view .btn-danger:not(:disabled),#view button[onclick*="delete"]:not(:disabled){background:#9f2938!important;color:#fff!important;border-color:#862131!important}
+          #view button:disabled,#view .btn:disabled{background:#e3e8ee!important;color:#667789!important;border:1px solid #c5ced8!important;opacity:1!important}
+          #view input,#view select,#view textarea{background:#fff!important;color:#17283b!important;border:1px solid #aebdcb!important}
+          #view input::placeholder,#view textarea::placeholder{color:#667789!important;opacity:1!important}
+          #view table{width:100%!important;border-collapse:separate!important;border-spacing:0!important;min-width:650px!important;background:#fff!important}
+          #view table th{background:#10243b!important;color:#fff!important;font-weight:800!important;white-space:nowrap!important;padding:12px 10px!important}
+          #view table td{background:#fff!important;color:#26394d!important;padding:11px 10px!important;border-bottom:1px solid #e0e6ec!important;vertical-align:middle!important}
+          #view table tr:nth-child(even) td{background:#f4f7fa!important}
+          #view table button{min-width:76px!important;margin:3px!important}
+          #view table td:last-child{min-width:112px!important}
+          #view .card,#view .panel,#view .module-card,#view .stat-card{background:#fff!important;color:#17283b!important;border-color:#cbd5df!important}
+          #view nav,#view [role="tablist"],#view .bottom-nav,#view .tab-bar,#view .tabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important;max-width:100%!important;scrollbar-width:thin!important;-webkit-overflow-scrolling:touch!important;box-sizing:border-box!important}
+          #view nav button,#view [role="tablist"] button,#view .bottom-nav button,#view .tab-bar button,#view .tabs button{flex:0 0 auto!important;min-width:max-content!important;white-space:nowrap!important}
+          @media(max-width:700px){#view table{min-width:650px!important}#view .stat-card,#view [class*="stat"]{padding:15px!important}}
+          </style>"""
+          if 'roglex-authenticated-ui-v4' not in s:
+              s=s.replace('</head>',css+'\\n</head>',1)
+          p.write_text(s)
+          sw=Path('www/sw.js')
+          if sw.exists(): sw.write_text(sw.read_text().replace('roglex-construction-v1773','roglex-construction-v1773-authui4'))
+          PY
       - name: Sync web app
         run: npx cap sync android
       - name: Build debug APK
