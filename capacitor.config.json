@@ -1,6 +1,6 @@
 {
-  "appId": "com.roglexconstruction.app",
-  "appName": "ROGLEX Construction",
+  "appId": "com.roglexconstruction.app.test",
+  "appName": "ROGLEX Construction Prueba",
   "webDir": "www",
   "bundledWebRuntime": false
 }
