@@ -1,0 +1,106 @@
+name: ROGLEX - APK oficial firmada
+
+on:
+  workflow_run:
+    workflows:
+      - Build ROGLEX Android APK
+    types:
+      - completed
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: roglex-signed-release
+  cancel-in-progress: false
+
+jobs:
+  sign-release:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comprobar que existe la firma oficial configurada
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          missing=()
+          [[ -n "$KEYSTORE_B64" ]] || missing+=(ANDROID_KEYSTORE_BASE64)
+          [[ -n "$STORE_PASSWORD" ]] || missing+=(ANDROID_KEYSTORE_PASSWORD)
+          [[ -n "$KEY_ALIAS" ]] || missing+=(ANDROID_KEY_ALIAS)
+          [[ -n "$KEY_PASSWORD" ]] || missing+=(ANDROID_KEY_PASSWORD)
+          if (( ${#missing[@]} )); then
+            printf 'Faltan secretos de firma: %s\n' "${missing[*]}"
+            echo 'No se generará una APK presentada como oficial sin la clave privada original.'
+            exit 1
+          fi
+
+      - name: Descargar el APK de la compilación aprobada
+        if: ${{ github.event_name == 'workflow_run' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: ROGLEX-V1773-debug-APK
+          path: input
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ github.event.workflow_run.id }}
+
+      - name: Rechazar ejecución manual sin APK de entrada
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          echo 'Ejecuta primero Build ROGLEX Android APK en main; luego se firma automáticamente.'
+          exit 1
+
+      - name: Firmar y verificar APK con la clave protegida
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(find input -type f -name '*.apk' | head -n 1)"
+          test -n "$APK"
+          mkdir -p signed
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > roglex-signing.keystore
+          test -s roglex-signing.keystore
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          "$BUILD_TOOLS/zipalign" -f -p 4 "$APK" signed/roglex-aligned.apk
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks roglex-signing.keystore \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass "pass:$STORE_PASSWORD" \
+            --key-pass "pass:$KEY_PASSWORD" \
+            --out signed/ROGLEX-ANDROID-OFICIAL.apk \
+            signed/roglex-aligned.apk
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs signed/ROGLEX-ANDROID-OFICIAL.apk
+          "$BUILD_TOOLS/aapt" dump badging signed/ROGLEX-ANDROID-OFICIAL.apk | head -n 1 | tee signed/package-id.txt
+          rm -f signed/roglex-aligned.apk roglex-signing.keystore
+
+      - name: Guardar APK oficial firmada
+        uses: actions/upload-artifact@v4
+        with:
+          name: ROGLEX-ANDROID-OFICIAL-FIRMADA
+          path: signed/ROGLEX-ANDROID-OFICIAL.apk
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Publicar versión oficial recuperable
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          RUN_ID="${{ github.event.workflow_run.id }}"
+          TAG="roglex-oficial-${RUN_ID}"
+          gh release create "$TAG" signed/ROGLEX-ANDROID-OFICIAL.apk signed/package-id.txt \
+            --title "ROGLEX Android oficial firmada - ${RUN_ID}" \
+            --notes "APK firmada y verificada con la clave configurada en GitHub Secrets. Conservar esta versión y su clave privada protegida."
