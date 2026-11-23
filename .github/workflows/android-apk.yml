@@ -218,7 +218,7 @@ jobs:
           @media(max-width:700px){#view table{min-width:650px!important}#view .stat-card,#view [class*="stat"]{padding:15px!important}}
           </style>"""
           if 'roglex-authenticated-ui-v4' not in s:
-              s=s.replace('</head>',css+'\\n</head>',1)
+              s=s.replace('</head>',css+'\n</head>',1)
           p.write_text(s)
           sw=Path('www/sw.js')
           if sw.exists(): sw.write_text(sw.read_text().replace('roglex-construction-v1773','roglex-construction-v1773-authui4'))
