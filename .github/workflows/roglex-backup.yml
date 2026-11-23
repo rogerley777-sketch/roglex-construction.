@@ -1,0 +1,62 @@
+name: ROGLEX - Respaldo protegido y versiones recuperables
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - roglex-parallel-install
+
+permissions:
+  contents: write
+
+concurrency:
+  group: roglex-protected-backup-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código exacto
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Crear respaldo completo de fuentes y configuración
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p backup
+          git archive --format=zip --output=backup/ROGLEX-source-${GITHUB_SHA}.zip HEAD
+          {
+            echo "ROGLEX protected backup"
+            echo "Repository: ${GITHUB_REPOSITORY}"
+            echo "Branch: ${GITHUB_REF_NAME}"
+            echo "Commit: ${GITHUB_SHA}"
+            echo "Created UTC: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "Package ID:"
+            cat capacitor.config.json
+          } > backup/ROGLEX-BACKUP-MANIFEST.txt
+          sha256sum backup/* > backup/SHA256SUMS.txt
+          test -s backup/ROGLEX-source-${GITHUB_SHA}.zip
+          test -s backup/ROGLEX-BACKUP-MANIFEST.txt
+
+      - name: Guardar respaldo descargable por 90 días
+        uses: actions/upload-artifact@v4
+        with:
+          name: ROGLEX-BACKUP-${{ github.ref_name }}-${{ github.run_number }}
+          path: backup/*
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Publicar copia recuperable permanente en GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="roglex-backup-${GITHUB_RUN_NUMBER}-${GITHUB_SHA::8}"
+          gh release create "$TAG" backup/* \
+            --title "ROGLEX backup ${GITHUB_RUN_NUMBER} - ${GITHUB_REF_NAME}" \
+            --notes "Respaldo automático del código exacto. Rama: ${GITHUB_REF_NAME}. Commit: ${GITHUB_SHA}. No contiene claves privadas ni secretos."
