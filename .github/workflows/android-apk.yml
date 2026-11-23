@@ -322,7 +322,7 @@ jobs:
               marker='defaultConfig {'
               if marker not in s:
                   raise SystemExit('defaultConfig no encontrado; no se modifica el ID.')
-              s=s.replace(marker, marker+'\\n        applicationIdSuffix ".preview"', 1)
+              s=s.replace(marker, marker+chr(10)+'        applicationIdSuffix ".preview"', 1)
           p.write_text(s)
           print('Preview package suffix set in defaultConfig')
           PY
