@@ -1,0 +1,377 @@
+name: ROGLEX Official Android App Release
+on:
+  workflow_dispatch:
+  push:
+    branches: [release/roglex-full-app]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Restore ROGLEX web source
+        run: |
+          test -f ROGLEX_V1773_WEB_SOURCE.zip
+          test -f ROGLEX_V1773_PORTADA_PRO.zip
+          unzip -o ROGLEX_V1773_WEB_SOURCE.zip -d .
+          unzip -p ROGLEX_V1773_PORTADA_PRO.zip www/roglex-cover.jpg > www/roglex-cover.jpg
+          test -s www/roglex-cover.jpg
+          echo "Base restaurada desde WEB_SOURCE; portada exacta extraída sin modificar index.html."
+      - name: Put the exact approved full cover first on app launch
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('www/index.html')
+          s=p.read_text()
+          css = """<style id="roglex-approved-cover-style">
+          #roglex-welcome{position:fixed;inset:0;z-index:2147483647;background:#06101d;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;box-sizing:border-box}
+          #roglex-welcome img{display:block;width:100%;height:calc(100dvh - 76px);object-fit:contain;object-position:center}
+          #roglex-welcome button{flex:0 0 54px;width:min(100%,520px);margin-top:8px;border:1px solid #f4bd32;border-radius:12px;background:linear-gradient(110deg,#f4bd32,#e98716);color:#101827;font-size:16px;font-weight:900;letter-spacing:.04em}
+          #roglex-welcome[hidden]{display:none}
+          </style>"""
+          if 'roglex-approved-cover-style' not in s:
+              s=s.replace('</head>',css+'\n</head>',1)
+          overlay = """<div id="roglex-welcome" role="dialog" aria-label="Portada ROGLEX Construction"><img src="./roglex-cover.jpg" alt="Portada oficial ROGLEX Construction completa"><button type="button" onclick="document.getElementById('roglex-welcome').hidden=true">ENTRAR A ROGLEX</button></div>"""
+          if 'id="roglex-welcome"' not in s:
+              m=re.search(r'<body[^>]*>',s,re.I)
+              if not m:
+                  raise SystemExit('No se encontró la etiqueta body en www/index.html')
+              s=s[:m.end()]+'\n'+overlay+'\n'+s[m.end():]
+          if not Path('www/roglex-cover.jpg').is_file():
+              raise SystemExit('No se encontró www/roglex-cover.jpg')
+          p.write_text(s)
+          sw=Path('www/sw.js')
+          if sw.exists():
+              sw.write_text(sw.read_text().replace('roglex-construction-v1773-cover1','roglex-construction-v1773-cover3'))
+          PY
+      - name: Require authenticated ROGLEX account and company membership
+        run: python3 .github/scripts/apply-auth-gate.py
+      - name: Install dependencies
+        run: npm install
+      - name: Confirm official Android application identity
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          c=json.loads(Path('capacitor.config.json').read_text())
+          assert c['appId']=='com.roglexconstruction.app', c['appId']
+          print('Official application ID:',c['appId'])
+          PY
+      - name: Create Android project if missing
+        run: |
+          if [ ! -d android ]; then npx cap add android; fi
+      - name: Create ROGLEX native icon and splash assets
+        run: |
+          python3 -m pip install --user pillow
+          mkdir -p assets
+          python3 - <<'PY'
+          from PIL import Image
+          from PIL import ImageDraw, ImageFont
+          cover = Image.open('www/roglex-cover.jpg').convert('RGB')
+          # Distinctive ROGLEX corporate monogram: navy field, white structural R, gold accent.
+          icon = Image.new('RGB', (1024, 1024), (16, 36, 59))
+          d = ImageDraw.Draw(icon)
+          d.rounded_rectangle((92,92,932,932), radius=150, outline=(232,173,39), width=24)
+          d.polygon([(280,230),(570,230),(740,370),(740,470),(625,565),(755,790),(600,790),(455,575),(420,575),(420,790),(280,790)], fill=(247,249,252))
+          d.polygon([(420,365),(555,365),(610,420),(555,475),(420,475)], fill=(16,36,59))
+          d.line((650,650,790,790), fill=(232,173,39), width=34)
+          try:
+              font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',58)
+              d.text((512,865),'ROGLEX',font=font,fill=(247,249,252),anchor='mm')
+          except Exception:
+              pass
+          icon.save('assets/icon-only.png')
+          splash = Image.new('RGB', (2732, 2732), (7, 17, 35))
+          # Preserve the entire approved poster; never crop the module list or CTA.
+          cover.thumbnail((1821, 2732), Image.Resampling.LANCZOS)
+          splash.paste(cover, ((2732-cover.width)//2, (2732-cover.height)//2))
+          splash.save('assets/splash.png')
+          PY
+      - name: Generate native Android branding
+        run: npx capacitor-assets generate --android
+      - name: Replace every Android adaptive launcher icon with ROGLEX monogram
+        run: |
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw
+          from pathlib import Path
+          import re
+          # Transparent foreground layer: white structural R and gold construction accent.
+          im=Image.new('RGBA',(432,432),(0,0,0,0))
+          d=ImageDraw.Draw(im)
+          d.polygon([(92,72),(245,72),(340,156),(340,207),(275,260),(350,360),(255,360),(176,263),(160,263),(160,360),(92,360)],fill=(248,250,252,255))
+          d.polygon([(160,145),(235,145),(265,174),(235,203),(160,203)],fill=(16,36,59,255))
+          d.line((278,284,365,372),fill=(232,173,39,255),width=24)
+          for folder in Path('android/app/src/main/res').glob('mipmap-*'):
+              if folder.is_dir() and (folder/'ic_launcher_foreground.png').exists():
+                  size=Image.open(folder/'ic_launcher_foreground.png').size
+                  im.resize(size,Image.Resampling.LANCZOS).save(folder/'ic_launcher_foreground.png')
+          res=Path('android/app/src/main/res')
+          (res/'values').mkdir(parents=True,exist_ok=True)
+          colors=res/'values'/'roglex_brand.xml'
+          colors.write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="roglex_navy">#10243B</color></resources>\n')
+          adaptive=res/'mipmap-anydpi-v26'
+          adaptive.mkdir(parents=True,exist_ok=True)
+          xml='<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/roglex_navy"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>\n'
+          (adaptive/'ic_launcher.xml').write_text(xml)
+          (adaptive/'ic_launcher_round.xml').write_text(xml)
+          PY
+      - name: Polish ROGLEX mobile interface and accessibility
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('www/index.html')
+          s=p.read_text()
+          css = """<style id="roglex-mobile-professional">
+          :root{--rx-navy:#10243b;--rx-deep:#0a1728;--rx-gold:#d9a323;--rx-ink:#17283b;--rx-line:#cbd5df;--rx-bg:#f2f5f8}
+          html,body{max-width:100%;overflow-x:hidden;background:var(--rx-bg)!important;color:var(--rx-ink)!important}
+          body{font-family:Inter,Roboto,Arial,sans-serif!important}
+          body p,body label,body small,body li,body td,body th,body .muted,body .description,body .subtitle{color:#42566b!important;opacity:1!important}
+          body h1,body h2,body h3,body h4,body strong,body b{color:var(--rx-navy)!important;opacity:1!important}
+          body button,body .btn{font-weight:700!important;border-radius:9px!important;opacity:1!important}
+          body button:not(.primary),body .btn:not(.primary){color:var(--rx-navy)!important}
+          body button.primary,body .btn.primary,body .btn-primary{background:var(--rx-navy)!important;color:#fff!important;border:1px solid var(--rx-navy)!important}
+          body .card,body .panel,body .module-card,body .stat-card,body .workspace-card{background:#fff!important;border:1px solid var(--rx-line)!important;border-radius:13px!important;box-shadow:0 3px 12px #10243b0d!important}
+          body input,body select,body textarea{background:#fff!important;color:var(--rx-ink)!important;border:1px solid #aebdcb!important;border-radius:8px!important}
+          body input::placeholder,body textarea::placeholder{color:#68798b!important;opacity:1!important}
+          body .success,body .status-success,body .ok{color:#17634d!important}
+          body .error,body .status-error,body .warning{color:#a12e42!important}
+          body nav,body .bottom-nav,body .tab-bar,body .tabs,body [class*="bottom-nav"],body [class*="tabbar"]{max-width:100%!important;box-sizing:border-box!important}
+          body nav{overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin!important;white-space:nowrap!important;-webkit-overflow-scrolling:touch!important}
+          body nav button,body nav a,body .bottom-nav button,body .tab-bar button,body .tabs button{flex:0 0 auto!important;white-space:nowrap!important;min-width:max-content!important}
+          @media(max-width:700px){body{font-size:15px!important}#view{width:100%!important;max-width:100%!important;box-sizing:border-box!important;padding-left:10px!important;padding-right:10px!important}body .card,body .panel,body .module-card,body .stat-card{padding:16px!important}body nav{display:flex!important;gap:7px!important;padding:8px!important}body nav button,body nav a{font-size:13px!important;padding:10px 12px!important}body table{display:block!important;max-width:100%!important;overflow-x:auto!important;white-space:nowrap!important}}
+          </style>"""
+          if 'roglex-mobile-professional' not in s:
+              s=s.replace('</head>',css+'\n</head>',1)
+          p.write_text(s)
+          sw=Path('www/sw.js')
+          if sw.exists():
+              sw.write_text(sw.read_text().replace('roglex-construction-v1773','roglex-construction-v1773-mobile2'))
+          PY
+      - name: Fix ROGLEX login contrast forms tables and navigation
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('www/index.html')
+          s=p.read_text()
+          css = """<style id="roglex-visual-fix-3">
+          /* Login card: explicitly override generic page rules that made text dark on navy. */
+          #view > section[style*="linear-gradient"]{width:min(100% - 24px,520px)!important;max-width:520px!important;margin:24px auto!important;padding:24px!important;box-sizing:border-box!important;background:linear-gradient(145deg,#10243b,#0a1728)!important;color:#f8fafc!important}
+          #view > section[style*="linear-gradient"] h1{color:#fff!important}
+          #view > section[style*="linear-gradient"] p,#view > section[style*="linear-gradient"] label,#view > section[style*="linear-gradient"] .muted,#view > section[style*="linear-gradient"] .small{color:#dce5ef!important;opacity:1!important}
+          #view > section[style*="linear-gradient"] [role="status"]{color:#f4d27c!important}
+          #view > section[style*="linear-gradient"] .field{display:flex!important;flex-direction:column!important;gap:7px!important;margin:14px 0!important}
+          #view > section[style*="linear-gradient"] .field label{display:block!important;font-size:14px!important;font-weight:700!important}
+          #view > section[style*="linear-gradient"] input{display:block!important;width:100%!important;max-width:100%!important;min-height:48px!important;box-sizing:border-box!important;background:#fff!important;color:#17283b!important;border:1px solid #aebdcb!important;border-radius:9px!important;padding:11px 13px!important;font-size:16px!important}
+          #view > section[style*="linear-gradient"] button{display:block!important;width:100%!important;min-height:46px!important;box-sizing:border-box!important;background:#e8ad27!important;color:#10243b!important;border:1px solid #e8ad27!important;font-weight:800!important}
+          #view > section[style*="linear-gradient"] button.primary{background:#e8ad27!important;color:#10243b!important}
+          #view > section[style*="linear-gradient"] button+button{margin-top:10px!important}
+          /* Keep data legible throughout modules. */
+          #view table{width:100%!important;min-width:620px!important;border-collapse:collapse!important}
+          #view th{white-space:nowrap!important;background:#10243b!important;color:#fff!important;padding:11px 10px!important;font-size:13px!important}
+          #view td{color:#26394d!important;padding:10px!important;vertical-align:top!important}
+          #view table{display:block!important;max-width:100%!important;overflow-x:auto!important}
+          /* Bottom module navigation scrolls instead of clipping its first/last items. */
+          #view nav,#view [role="tablist"],#view .bottom-nav,#view .tab-bar,#view .tabs{max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important;scrollbar-width:thin!important;-webkit-overflow-scrolling:touch!important;box-sizing:border-box!important}
+          #view nav button,#view [role="tablist"] button,#view .bottom-nav button,#view .tab-bar button,#view .tabs button{flex:0 0 auto!important;min-width:max-content!important;white-space:nowrap!important}
+          @media(max-width:700px){#view > section[style*="linear-gradient"]{margin:12px auto!important;padding:20px 16px!important}#view table{min-width:590px!important}}
+          </style>"""
+          if 'roglex-visual-fix-3' not in s:
+              s=s.replace('</head>',css+'\n</head>',1)
+          p.write_text(s)
+          sw=Path('www/sw.js')
+          if sw.exists(): sw.write_text(sw.read_text().replace('roglex-construction-v1773','roglex-construction-v1773-visual3'))
+          PY
+      - name: Apply clear high-contrast style to authenticated ROGLEX modules
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('www/index.html')
+          s=p.read_text()
+          css = """<style id="roglex-authenticated-ui-v4">
+          /* Only the application workspace: preserve the approved cover and login card. */
+          #view>section:not([style*="linear-gradient"]) {color:#17283b!important}
+          #view>section:not([style*="linear-gradient"]) p,
+          #view>section:not([style*="linear-gradient"]) label,
+          #view>section:not([style*="linear-gradient"]) small,
+          #view>section:not([style*="linear-gradient"]) li,
+          #view>section:not([style*="linear-gradient"]) td,
+          #view>section:not([style*="linear-gradient"]) th,
+          #view>section:not([style*="linear-gradient"]) span {opacity:1!important}
+          #view .stat-card,#view [class*="stat"],#view [class*="metric"],#view [class*="kpi"]{background:#fff!important;color:#17283b!important;border:1px solid #c8d2dd!important;box-shadow:0 2px 9px #10243b12!important}
+          #view .stat-card *,#view [class*="stat"] *,#view [class*="metric"] *,#view [class*="kpi"] *{opacity:1!important}
+          #view .stat-card p,#view .stat-card span,#view [class*="stat"] p,#view [class*="stat"] span,#view [class*="metric"] *,#view [class*="kpi"] *{color:#34495e!important}
+          #view .stat-card strong,#view .stat-card b,#view [class*="stat"] strong,#view [class*="stat"] b{color:#10243b!important;font-weight:800!important}
+          #view .stat-card .value,#view [class*="stat"] .value,#view [class*="metric"] .value,#view [class*="kpi"] .value{color:#10243b!important;font-size:25px!important;font-weight:800!important}
+          #view button:not(:disabled),#view .btn:not(:disabled){background:#10243b!important;color:#fff!important;border:1px solid #10243b!important;text-shadow:none!important;opacity:1!important;min-height:42px!important}
+          #view button.primary:not(:disabled),#view .btn-primary:not(:disabled){background:#e8ad27!important;color:#17283b!important;border-color:#d49b17!important}
+          #view button.danger:not(:disabled),#view .btn-danger:not(:disabled),#view button[onclick*="delete"]:not(:disabled){background:#9f2938!important;color:#fff!important;border-color:#862131!important}
+          #view button:disabled,#view .btn:disabled{background:#e3e8ee!important;color:#667789!important;border:1px solid #c5ced8!important;opacity:1!important}
+          #view input,#view select,#view textarea{background:#fff!important;color:#17283b!important;border:1px solid #aebdcb!important}
+          #view input::placeholder,#view textarea::placeholder{color:#667789!important;opacity:1!important}
+          #view table{width:100%!important;border-collapse:separate!important;border-spacing:0!important;min-width:650px!important;background:#fff!important}
+          #view table th{background:#10243b!important;color:#fff!important;font-weight:800!important;white-space:nowrap!important;padding:12px 10px!important}
+          #view table td{background:#fff!important;color:#26394d!important;padding:11px 10px!important;border-bottom:1px solid #e0e6ec!important;vertical-align:middle!important}
+          #view table tr:nth-child(even) td{background:#f4f7fa!important}
+          #view table button{min-width:76px!important;margin:3px!important}
+          #view table td:last-child{min-width:112px!important}
+          #view .card,#view .panel,#view .module-card,#view .stat-card{background:#fff!important;color:#17283b!important;border-color:#cbd5df!important}
+          #view nav,#view [role="tablist"],#view .bottom-nav,#view .tab-bar,#view .tabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important;max-width:100%!important;scrollbar-width:thin!important;-webkit-overflow-scrolling:touch!important;box-sizing:border-box!important}
+          #view nav button,#view [role="tablist"] button,#view .bottom-nav button,#view .tab-bar button,#view .tabs button{flex:0 0 auto!important;min-width:max-content!important;white-space:nowrap!important}
+          @media(max-width:700px){#view table{min-width:650px!important}#view .stat-card,#view [class*="stat"]{padding:15px!important}}
+          </style>"""
+          if 'roglex-authenticated-ui-v4' not in s:
+              s=s.replace('</head>',css+'\n</head>',1)
+          p.write_text(s)
+          sw=Path('www/sw.js')
+          if sw.exists(): sw.write_text(sw.read_text().replace('roglex-construction-v1773','roglex-construction-v1773-authui4'))
+          PY
+      - name: Simplify ROGLEX connection center for company users
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('www/index.html')
+          s=p.read_text()
+          script = r"""<style id="roglex-connection-center-v5">
+          #view .rx-connection-advanced{margin:16px 0;padding:14px 16px;border:1px solid #cbd5df;border-radius:12px;background:#f6f8fb;color:#24384d}
+          #view .rx-connection-advanced summary{font-weight:800;color:#10243b;cursor:pointer;padding:4px}
+          #view .rx-connection-advanced[open]{background:#fff}
+          #view .rx-connection-status{display:flex;align-items:center;gap:10px;padding:13px 15px;margin:14px 0;border:1px solid #a9d7c7;border-radius:12px;background:#edf8f3;color:#145b43;font-weight:800}
+          #view .rx-connection-status .rx-dot{width:10px;height:10px;border-radius:50%;background:#16865d;flex:0 0 auto}
+          #view .rx-connection-advanced input{width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+          #view .rx-connection-advanced button{margin-top:10px}
+          </style>
+          <script id="roglex-connection-center-script">
+          (function(){
+            function tidy(){
+              const root=document.getElementById('view'); if(!root)return;
+              const norm=s=>(s||'').replace(/\s+/g,' ').trim().toLowerCase();
+              const leaf=[...root.querySelectorAll('*')].filter(e=>e.children.length===0);
+              const head=leaf.find(e=>norm(e.textContent).includes('1 · conexión del proyecto')||norm(e.textContent).includes('1. conexión del proyecto'));
+              if(head){
+                let card=head;
+                for(let i=0;i<7&&card.parentElement;i++){
+                  if(norm(card.innerText).includes('url de supabase')&&norm(card.innerText).includes('clave publishable')&&norm(card.innerText).includes('comprobar conexión'))break;
+                  card=card.parentElement;
+                }
+                if(!card.querySelector('.rx-connection-advanced')){
+                  const labels=[...card.querySelectorAll('label')].filter(l=>/url de supabase|clave publishable/i.test(l.textContent));
+                  if(labels.length){
+                    const details=document.createElement('details');details.className='rx-connection-advanced';
+                    const summary=document.createElement('summary');summary.textContent='Configuración avanzada de conexión';details.appendChild(summary);
+                    const moved=new Set();
+                    labels.forEach(label=>{
+                      let row=label;
+                      for(let i=0;i<3&&row.parentElement&&row.parentElement!==card;i++){
+                        if(row.querySelector('input,textarea')||row.parentElement.querySelector('input,textarea'))break;
+                        row=row.parentElement;
+                      }
+                      if(row!==card&&!moved.has(row)){moved.add(row);details.appendChild(row);}
+                    });
+                    const help=[...card.querySelectorAll('p,small,div')].find(e=>e.children.length===0&&norm(e.textContent).includes('la clave publishable está diseñada'));
+                    if(help){details.appendChild(help.parentElement===card?help:help);}
+                    const test=[...card.querySelectorAll('button')].find(b=>norm(b.textContent).includes('comprobar conexión'));
+                    if(test){let row=test.parentElement;if(row!==card&&row.children.length<4)details.appendChild(row);else details.appendChild(test);}
+                    const first=labels[0];
+                    first.parentElement.insertBefore(details,first);
+                  }
+                }
+              }
+              const companyHead=leaf.find(e=>norm(e.textContent).includes('2 · cuenta y empresa')||norm(e.textContent).includes('2. cuenta y empresa'));
+              if(companyHead){
+                let card=companyHead;
+                for(let i=0;i<7&&card.parentElement;i++){
+                  if(norm(card.innerText).includes('empresa vinculada'))break;
+                  card=card.parentElement;
+                }
+                const linked=norm(card.innerText).includes('empresa vinculada');
+                if(linked){
+                  const create=[...card.querySelectorAll('button')].find(b=>norm(b.textContent).includes('crear empresa en nube'));
+                  if(create){const row=create.parentElement;if(row&&row!==card)row.hidden=true;else create.hidden=true;}
+                  let status=card.querySelector('.rx-connection-status');
+                  if(!status){
+                    status=document.createElement('div');status.className='rx-connection-status';
+                    status.innerHTML='<span class="rx-dot"></span><span>Cuenta autenticada · Empresa ROGLEX vinculada</span>';
+                    const anchor=[...card.querySelectorAll('p,div')].find(e=>norm(e.textContent).includes('empresa vinculada'));
+                    if(anchor)anchor.insertAdjacentElement('afterend',status);else card.appendChild(status);
+                  }
+                }
+              }
+            }
+            if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tidy);else tidy();
+            const root=document.getElementById('view');
+            if(root)new MutationObserver(()=>tidy()).observe(root,{childList:true,subtree:true});
+          })();
+          </script>"""
+          if 'roglex-connection-center-v5' not in s:
+              s=s.replace('</head>',script+'\n</head>',1)
+          p.write_text(s)
+          sw=Path('www/sw.js')
+          if sw.exists(): sw.write_text(sw.read_text().replace('roglex-construction-v1773','roglex-construction-v1773-connection5'))
+          PY
+      - name: Install native OAuth plugins
+        run: npm install @capacitor/app@^7.0.1 @capacitor/browser@^7.0.1
+      - name: Configure Google OAuth deep link
+        run: python3 .github/scripts/apply-google-oauth.py
+      - name: Sync web app
+        run: npx cap sync android
+      - name: Configure release signing from protected GitHub secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_B64" || { echo "::error::Missing ANDROID_KEYSTORE_BASE64"; exit 1; }
+          test -n "$KEYSTORE_PASSWORD" || { echo "::error::Missing ANDROID_KEYSTORE_PASSWORD"; exit 1; }
+          test -n "$KEY_ALIAS" || { echo "::error::Missing ANDROID_KEY_ALIAS"; exit 1; }
+          test -n "$KEY_PASSWORD" || { echo "::error::Missing ANDROID_KEY_PASSWORD"; exit 1; }
+          echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/roglex-upload-key.jks"
+          test -s "$RUNNER_TEMP/roglex-upload-key.jks"
+          echo "ROGLEX_KEYSTORE_FILE=$RUNNER_TEMP/roglex-upload-key.jks" >> "$GITHUB_ENV"
+          echo "ORG_GRADLE_PROJECT_ROGLEX_STORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "ORG_GRADLE_PROJECT_ROGLEX_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "ORG_GRADLE_PROJECT_ROGLEX_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('android/app/build.gradle')
+          s=p.read_text()
+          if 'signingConfigs {' not in s:
+              m=re.search(r'(?m)^\\s*buildTypes\\s*\\{',s)
+              if not m: raise SystemExit('No se encontró buildTypes en android/app/build.gradle')
+              block='''    signingConfigs {\n        release {\n            storeFile file(System.getenv("ROGLEX_KEYSTORE_FILE"))\n            storePassword System.getenv("ORG_GRADLE_PROJECT_ROGLEX_STORE_PASSWORD")\n            keyAlias System.getenv("ORG_GRADLE_PROJECT_ROGLEX_KEY_ALIAS")\n            keyPassword System.getenv("ORG_GRADLE_PROJECT_ROGLEX_KEY_PASSWORD")\n        }\n    }\n'''
+              s=s[:m.start()]+block+s[m.start():]
+          pattern=r'(?s)(release\\s*\\{)(.*?)(\\})'
+          m=re.search(pattern,s)
+          if not m: raise SystemExit('No se encontró buildTypes.release')
+          body=m.group(2)
+          if 'signingConfig signingConfigs.release' not in body:
+              body+='\\n            signingConfig signingConfigs.release\\n'
+          s=s[:m.start(2)]+body+s[m.end(2):]
+          p.write_text(s)
+          PY
+      - name: Build signed Android App Bundle and APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew bundleRelease assembleRelease
+      - name: Verify signed release outputs
+        run: |
+          test -s android/app/build/outputs/bundle/release/app-release.aab
+          test -s android/app/build/outputs/apk/release/app-release.apk
+          $ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner verify --verbose android/app/build/outputs/apk/release/app-release.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ROGLEX-OFFICIAL-RELEASE
+          path: |
+            android/app/build/outputs/bundle/release/app-release.aab
+            android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
