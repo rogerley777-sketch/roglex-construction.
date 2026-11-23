@@ -174,7 +174,7 @@ jobs:
           @media(max-width:700px){#view > section[style*="linear-gradient"]{margin:12px auto!important;padding:20px 16px!important}#view table{min-width:590px!important}}
           </style>"""
           if 'roglex-visual-fix-3' not in s:
-              s=s.replace('</head>',css+'\\n</head>',1)
+              s=s.replace('</head>',css+'\n</head>',1)
           p.write_text(s)
           sw=Path('www/sw.js')
           if sw.exists(): sw.write_text(sw.read_text().replace('roglex-construction-v1773','roglex-construction-v1773-visual3'))
