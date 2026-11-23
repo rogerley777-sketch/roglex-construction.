@@ -64,12 +64,20 @@ jobs:
           mkdir -p assets
           python3 - <<'PY'
           from PIL import Image
+          from PIL import ImageDraw, ImageFont
           cover = Image.open('www/roglex-cover.jpg').convert('RGB')
-          icon = Image.new('RGB', (1024, 1024), (7, 17, 35))
-          # Icon is built from the ROGLEX brand area; the complete poster is reserved for splash.
-          brand = cover.crop((0, 0, 590, 440))
-          brand.thumbnail((900, 900), Image.Resampling.LANCZOS)
-          icon.paste(brand, ((1024-brand.width)//2, (1024-brand.height)//2))
+          # Distinctive ROGLEX corporate monogram: navy field, white structural R, gold accent.
+          icon = Image.new('RGB', (1024, 1024), (16, 36, 59))
+          d = ImageDraw.Draw(icon)
+          d.rounded_rectangle((92,92,932,932), radius=150, outline=(232,173,39), width=24)
+          d.polygon([(280,230),(570,230),(740,370),(740,470),(625,565),(755,790),(600,790),(455,575),(420,575),(420,790),(280,790)], fill=(247,249,252))
+          d.polygon([(420,365),(555,365),(610,420),(555,475),(420,475)], fill=(16,36,59))
+          d.line((650,650,790,790), fill=(232,173,39), width=34)
+          try:
+              font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',58)
+              d.text((512,865),'ROGLEX',font=font,fill=(247,249,252),anchor='mm')
+          except Exception:
+              pass
           icon.save('assets/icon-only.png')
           splash = Image.new('RGB', (2732, 2732), (7, 17, 35))
           # Preserve the entire approved poster; never crop the module list or CTA.
