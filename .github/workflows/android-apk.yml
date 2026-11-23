@@ -312,6 +312,21 @@ jobs:
         run: python3 .github/scripts/apply-google-oauth.py
       - name: Sync web app
         run: npx cap sync android
+      - name: Give preview APK an independent package ID
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('android/app/build.gradle')
+          s=p.read_text()
+          if 'applicationIdSuffix ".preview"' not in s:
+              if re.search(r'applicationId\\s+"[^"]+"',s):
+                  s=re.sub(r'(applicationId\\s+"[^"]+")',r'\\1\\n        applicationIdSuffix ".preview"',s,count=1)
+              else:
+                  raise SystemExit('applicationId no encontrado; se cancela para no generar APK con ID incorrecto.')
+          p.write_text(s)
+          print('Preview applicationId suffix configurado')
+          PY
       - name: Build debug APK
         working-directory: android
         run: |
