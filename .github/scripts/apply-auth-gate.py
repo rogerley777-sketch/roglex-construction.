@@ -1,5 +1,58 @@
 from pathlib import Path
 
+google = r"""<script id="roglex-google-oauth-v2">
+(function(){
+ const REDIRECT='com.roglexconstruction.app.test5://login-callback';
+ let listenerReady=false;
+ async function onCallback(url){
+   if(!url || !url.startsWith(REDIRECT)) return;
+   try{
+     const u=new URL(url), params=new URLSearchParams(u.hash.replace(/^#/,''));
+     const err=params.get('error_description')||params.get('error');
+     if(err) throw Error(err);
+     const access=params.get('access_token'),refresh=params.get('refresh_token');
+     if(!access||!refresh) throw Error('Google no devolvió una sesión completa de Supabase.');
+     const cfg=sbCfg();
+     const response=await fetch(cfg.url+'/auth/v1/user',{headers:{apikey:cfg.key,Authorization:'Bearer '+access}});
+     const user=await response.json();
+     if(!response.ok||!user?.id) throw Error(user.message||'No se pudo validar la cuenta de Google.');
+     const expires=Number(params.get('expires_in')||3600);
+     sbStoreSession({access_token:access,refresh_token:refresh,token_type:params.get('token_type')||'bearer',expires_in:expires,expires_at:Math.floor(Date.now()/1000)+expires,user});
+     if(window.Capacitor?.Plugins?.Browser?.close) await window.Capacitor.Plugins.Browser.close();
+     window.ROGLEX_AUTH_GATE_MESSAGE='Google conectado. Verificando autorización de empresa…';
+     await roglexVerifyMembership();
+     render();
+   }catch(e){
+     window.ROGLEX_AUTH_GATE_OPEN=false;
+     window.ROGLEX_AUTH_GATE_MESSAGE=e.message||'No se pudo completar el acceso con Google.';
+     try{if(window.Capacitor?.Plugins?.Browser?.close)await window.Capacitor.Plugins.Browser.close()}catch(_){}
+     render();
+   }
+ }
+ async function setup(){
+   if(listenerReady)return; listenerReady=true;
+   const App=window.Capacitor?.Plugins?.App;
+   if(App?.addListener){
+     await App.addListener('appUrlOpen', event=>onCallback(event.url));
+     try{const launch=await App.getLaunchUrl();if(launch?.url)await onCallback(launch.url)}catch(_){}
+   }
+ }
+ window.roglexGoogleLogin=async function(){
+   try{
+     sbSaveConfig();
+     if(!window.Capacitor?.Plugins?.Browser?.open) throw Error('No está instalado el módulo Android Browser.');
+     await setup();
+     const cfg=sbCfg();
+     const url=cfg.url+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(REDIRECT)+'&response_type=token';
+     await window.Capacitor.Plugins.Browser.open({url,presentationStyle:'fullscreen'});
+   }catch(e){window.ROGLEX_AUTH_GATE_MESSAGE=e.message;render();toast(e.message)}
+ };
+ document.addEventListener('DOMContentLoaded',setup);
+ setup();
+})();
+</script>"""
+if 'roglex-google-oauth-v2' not in s:
+    s=s.replace('p = Path("www/index.html")',google+'\\np = Path("www/index.html")',1)
 p = Path("www/index.html")
 s = p.read_text()
 
@@ -15,7 +68,7 @@ function roglexRenderAuthGate(v){
  v.innerHTML=`<section style="max-width:520px;margin:clamp(24px,8vh,90px) auto;padding:24px;border:1px solid #344b65;border-radius:18px;background:linear-gradient(145deg,#10243b,#0a1728);box-shadow:0 18px 60px #0009">
  <div style="text-align:center;margin-bottom:22px"><div style="font-size:12px;letter-spacing:.28em;color:#e8ad27">ROGLEX CONSTRUCTION</div><h1 style="font-size:27px;margin:10px 0 5px;color:#ffffff">Acceso empresarial</h1><p style="color:#b8c5d3;margin:0">Ingresa con tu cuenta autorizada para continuar</p></div>
  <div role="status" aria-live="polite" style="padding:12px;border:1px solid #425a75;border-radius:10px;background:#0b1b2d;color:#f0c65f;margin-bottom:15px">${esc(window.ROGLEX_AUTH_GATE_MESSAGE)}</div>
- ${ss?`<p style="color:#e4ebf2;text-align:center">Sesión detectada: <b>${esc(ss.user?.email||'Cuenta')}</b></p><div class="actions" style="justify-content:center"><button class="btn primary" onclick="roglexGateRecheck()">Verificar acceso</button><button class="btn" onclick="sbLogout()">Cerrar sesión</button></div>`:`<div class="field"><label for="sbEmail">Correo electrónico</label><input id="sbEmail" type="email" autocomplete="username" placeholder="tu@empresa.com" required></div><div class="field"><label for="sbPassword">Contraseña</label><input id="sbPassword" type="password" autocomplete="current-password" placeholder="Tu contraseña" required onkeydown="if(event.key==='Enter')sbLogin()"></div><div class="field"><label>Empresa (solo para registro)</label><input id="sbCompany" placeholder="ROGLEX Construction"></div><button class="btn primary" style="width:100%;margin-top:12px" onclick="sbLogin()">Iniciar sesión</button><button class="btn" style="width:100%;margin-top:9px" onclick="sbRegister()">Crear cuenta / solicitar acceso</button><p class="small muted" style="margin-top:12px">Crear una cuenta no concede acceso automáticamente. El propietario debe autorizarla y añadirla a la empresa.</p><button class="btn" style="width:100%" onclick="sbResendConfirmation()">Reenviar correo de confirmación</button>`}
+ ${ss?`<p style="color:#e4ebf2;text-align:center">Sesión detectada: <b>${esc(ss.user?.email||'Cuenta')}</b></p><div class="actions" style="justify-content:center"><button class="btn primary" onclick="roglexGateRecheck()">Verificar acceso</button><button class="btn" onclick="sbLogout()">Cerrar sesión</button></div>`:`<div class="field"><label for="sbEmail">Correo electrónico</label><input id="sbEmail" type="email" autocomplete="username" placeholder="tu@empresa.com" required></div><div class="field"><label for="sbPassword">Contraseña</label><input id="sbPassword" type="password" autocomplete="current-password" placeholder="Tu contraseña" required onkeydown="if(event.key==='Enter')sbLogin()"></div><div class="field"><label>Empresa (solo para registro)</label><input id="sbCompany" placeholder="ROGLEX Construction"></div><button class="btn primary" style="width:100%;margin-top:12px" onclick="sbLogin()">Iniciar sesión</button><button class="btn" style="width:100%;margin-top:10px" onclick="roglexGoogleLogin()">Continuar con Google</button><button class="btn" style="width:100%;margin-top:9px" onclick="sbRegister()">Crear cuenta / solicitar acceso</button><p class="small muted" style="margin-top:12px">Crear una cuenta no concede acceso automáticamente. El propietario debe autorizarla y añadirla a la empresa.</p><button class="btn" style="width:100%" onclick="sbResendConfirmation()">Reenviar correo de confirmación</button>`}
  <p class="small muted" style="text-align:center;margin:18px 0 0">Tus datos locales permanecen guardados. El panel y los módulos no se muestran hasta verificar tu membresía.</p></section>`;
 }
 async function roglexGateRecheck(){
