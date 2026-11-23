@@ -73,10 +73,10 @@ manifest=Path('android/app/src/main/AndroidManifest.xml')
 if manifest.exists():
     m=manifest.read_text()
     if 'roglex-google-login-callback' not in m:
-        activity=re.search(r'<activity\\b[^>]*android:name="[^"]*MainActivity"[^>]*>',m)
-        if not activity: raise SystemExit('MainActivity no encontrada; manifest no modificado.')
+        activity=re.search(r'<activity[^>]*>',m)
+        if not activity: raise SystemExit('No se encontró una actividad Android; manifest no modificado.')
         end=m.find('</activity>',activity.end())
-        if end<0: raise SystemExit('Cierre de MainActivity no encontrado.')
+        if end<0: raise SystemExit('Cierre de activity no encontrado.')
         filt='''<intent-filter android:label="roglex-google-login-callback">
             <action android:name="android.intent.action.VIEW" />
             <category android:name="android.intent.category.DEFAULT" />
