@@ -51,10 +51,10 @@ google = r"""<script id="roglex-google-oauth-v2">
  setup();
 })();
 </script>"""
-if 'roglex-google-oauth-v2' not in s:
-    s=s.replace('p = Path("www/index.html")',google+'\\np = Path("www/index.html")',1)
 p = Path("www/index.html")
 s = p.read_text()
+if 'roglex-google-oauth-v2' not in s:
+    s=s.replace('</head>',google+'\n</head>',1)
 
 brand_css = "<style id=\"roglex-corporate-brand\">\n:root{--rx-navy:#10243b;--rx-deep:#0a1728;--rx-blue:#1d4268;--rx-yellow:#e8ad27;--rx-ink:#182536;--rx-muted:#68778a;--rx-line:#d9e1e9;--rx-bg:#f3f6f9;--rx-card:#fff}\nhtml,body{background:var(--rx-bg)!important;color:var(--rx-ink)!important;font-family:Inter,Roboto,Arial,sans-serif!important}\nheader,.topbar,.app-header,.sidebar,.side-nav{background:var(--rx-navy)!important;color:#fff!important}\nbutton,.btn{border-radius:9px!important;font-weight:700!important;letter-spacing:.01em}\nbutton.primary,.btn.primary,.btn-primary{background:var(--rx-navy)!important;color:#fff!important;border:1px solid var(--rx-navy)!important;box-shadow:none!important}\n.card,.panel,.modal,.module-card,.stat-card,.workspace-card{background:#fff!important;border:1px solid var(--rx-line)!important;border-radius:12px!important;box-shadow:0 3px 14px #10243b0a!important}\ninput,select,textarea{border:1px solid #cbd5df!important;border-radius:8px!important;background:#fff!important;color:var(--rx-ink)!important}\ninput:focus,select:focus,textarea:focus{outline:2px solid #e8ad2755!important;border-color:var(--rx-yellow)!important}\nh1,h2,h3,h4{color:var(--rx-navy)!important;letter-spacing:-.02em}\nnav a,.nav-item{border-radius:8px!important}\n.active,.nav-item.active{background:#e8ad2722!important;border-left:3px solid var(--rx-yellow)!important}\n#roglex-welcome{background:var(--rx-deep)!important}\n#roglex-welcome button{background:var(--rx-yellow)!important;border:1px solid #f5ca65!important;color:#172235!important;border-radius:8px!important}\n</style>"
 if 'roglex-corporate-brand' not in s:
