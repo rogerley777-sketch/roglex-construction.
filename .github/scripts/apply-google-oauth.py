@@ -15,7 +15,7 @@ s = s.replace(needle, needle + button, 1)
 oauth = r"""
 <script id="roglex-google-oauth-v1">
 (function(){
- const REDIRECT='com.roglexconstruction.app.test5.preview://login-callback';
+ const REDIRECT='com.roglexconstruction.app://login-callback';
  let listenerReady=false;
  async function onCallback(url){
    if(!url || !url.startsWith(REDIRECT)) return;
@@ -87,7 +87,7 @@ if manifest.exists():
             <action android:name="android.intent.action.VIEW" />
             <category android:name="android.intent.category.DEFAULT" />
             <category android:name="android.intent.category.BROWSABLE" />
-            <data android:scheme="com.roglexconstruction.app.test5.preview" android:host="login-callback" />
+            <data android:scheme="com.roglexconstruction.app" android:host="login-callback" />
         </intent-filter>'''
         m=m[:end]+filt+m[end:]
         manifest.write_text(m)
