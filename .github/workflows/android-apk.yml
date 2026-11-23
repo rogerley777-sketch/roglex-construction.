@@ -145,6 +145,40 @@ jobs:
           if sw.exists():
               sw.write_text(sw.read_text().replace('roglex-construction-v1773','roglex-construction-v1773-mobile2'))
           PY
+      - name: Fix ROGLEX login contrast forms tables and navigation
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('www/index.html')
+          s=p.read_text()
+          css = """<style id="roglex-visual-fix-3">
+          /* Login card: explicitly override generic page rules that made text dark on navy. */
+          #view > section[style*="linear-gradient"]{width:min(100% - 24px,520px)!important;max-width:520px!important;margin:24px auto!important;padding:24px!important;box-sizing:border-box!important;background:linear-gradient(145deg,#10243b,#0a1728)!important;color:#f8fafc!important}
+          #view > section[style*="linear-gradient"] h1{color:#fff!important}
+          #view > section[style*="linear-gradient"] p,#view > section[style*="linear-gradient"] label,#view > section[style*="linear-gradient"] .muted,#view > section[style*="linear-gradient"] .small{color:#dce5ef!important;opacity:1!important}
+          #view > section[style*="linear-gradient"] [role="status"]{color:#f4d27c!important}
+          #view > section[style*="linear-gradient"] .field{display:flex!important;flex-direction:column!important;gap:7px!important;margin:14px 0!important}
+          #view > section[style*="linear-gradient"] .field label{display:block!important;font-size:14px!important;font-weight:700!important}
+          #view > section[style*="linear-gradient"] input{display:block!important;width:100%!important;max-width:100%!important;min-height:48px!important;box-sizing:border-box!important;background:#fff!important;color:#17283b!important;border:1px solid #aebdcb!important;border-radius:9px!important;padding:11px 13px!important;font-size:16px!important}
+          #view > section[style*="linear-gradient"] button{display:block!important;width:100%!important;min-height:46px!important;box-sizing:border-box!important;background:#e8ad27!important;color:#10243b!important;border:1px solid #e8ad27!important;font-weight:800!important}
+          #view > section[style*="linear-gradient"] button.primary{background:#e8ad27!important;color:#10243b!important}
+          #view > section[style*="linear-gradient"] button+button{margin-top:10px!important}
+          /* Keep data legible throughout modules. */
+          #view table{width:100%!important;min-width:620px!important;border-collapse:collapse!important}
+          #view th{white-space:nowrap!important;background:#10243b!important;color:#fff!important;padding:11px 10px!important;font-size:13px!important}
+          #view td{color:#26394d!important;padding:10px!important;vertical-align:top!important}
+          #view table{display:block!important;max-width:100%!important;overflow-x:auto!important}
+          /* Bottom module navigation scrolls instead of clipping its first/last items. */
+          #view nav,#view [role="tablist"],#view .bottom-nav,#view .tab-bar,#view .tabs{max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important;scrollbar-width:thin!important;-webkit-overflow-scrolling:touch!important;box-sizing:border-box!important}
+          #view nav button,#view [role="tablist"] button,#view .bottom-nav button,#view .tab-bar button,#view .tabs button{flex:0 0 auto!important;min-width:max-content!important;white-space:nowrap!important}
+          @media(max-width:700px){#view > section[style*="linear-gradient"]{margin:12px auto!important;padding:20px 16px!important}#view table{min-width:590px!important}}
+          </style>"""
+          if 'roglex-visual-fix-3' not in s:
+              s=s.replace('</head>',css+'\\n</head>',1)
+          p.write_text(s)
+          sw=Path('www/sw.js')
+          if sw.exists(): sw.write_text(sw.read_text().replace('roglex-construction-v1773','roglex-construction-v1773-visual3'))
+          PY
       - name: Sync web app
         run: npx cap sync android
       - name: Build debug APK
