@@ -113,6 +113,38 @@ jobs:
           (adaptive/'ic_launcher.xml').write_text(xml)
           (adaptive/'ic_launcher_round.xml').write_text(xml)
           PY
+      - name: Polish ROGLEX mobile interface and accessibility
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('www/index.html')
+          s=p.read_text()
+          css = """<style id="roglex-mobile-professional">
+          :root{--rx-navy:#10243b;--rx-deep:#0a1728;--rx-gold:#d9a323;--rx-ink:#17283b;--rx-line:#cbd5df;--rx-bg:#f2f5f8}
+          html,body{max-width:100%;overflow-x:hidden;background:var(--rx-bg)!important;color:var(--rx-ink)!important}
+          body{font-family:Inter,Roboto,Arial,sans-serif!important}
+          body p,body label,body small,body li,body td,body th,body .muted,body .description,body .subtitle{color:#42566b!important;opacity:1!important}
+          body h1,body h2,body h3,body h4,body strong,body b{color:var(--rx-navy)!important;opacity:1!important}
+          body button,body .btn{font-weight:700!important;border-radius:9px!important;opacity:1!important}
+          body button:not(.primary),body .btn:not(.primary){color:var(--rx-navy)!important}
+          body button.primary,body .btn.primary,body .btn-primary{background:var(--rx-navy)!important;color:#fff!important;border:1px solid var(--rx-navy)!important}
+          body .card,body .panel,body .module-card,body .stat-card,body .workspace-card{background:#fff!important;border:1px solid var(--rx-line)!important;border-radius:13px!important;box-shadow:0 3px 12px #10243b0d!important}
+          body input,body select,body textarea{background:#fff!important;color:var(--rx-ink)!important;border:1px solid #aebdcb!important;border-radius:8px!important}
+          body input::placeholder,body textarea::placeholder{color:#68798b!important;opacity:1!important}
+          body .success,body .status-success,body .ok{color:#17634d!important}
+          body .error,body .status-error,body .warning{color:#a12e42!important}
+          body nav,body .bottom-nav,body .tab-bar,body .tabs,body [class*="bottom-nav"],body [class*="tabbar"]{max-width:100%!important;box-sizing:border-box!important}
+          body nav{overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin!important;white-space:nowrap!important;-webkit-overflow-scrolling:touch!important}
+          body nav button,body nav a,body .bottom-nav button,body .tab-bar button,body .tabs button{flex:0 0 auto!important;white-space:nowrap!important;min-width:max-content!important}
+          @media(max-width:700px){body{font-size:15px!important}#view{width:100%!important;max-width:100%!important;box-sizing:border-box!important;padding-left:10px!important;padding-right:10px!important}body .card,body .panel,body .module-card,body .stat-card{padding:16px!important}body nav{display:flex!important;gap:7px!important;padding:8px!important}body nav button,body nav a{font-size:13px!important;padding:10px 12px!important}body table{display:block!important;max-width:100%!important;overflow-x:auto!important;white-space:nowrap!important}}
+          </style>"""
+          if 'roglex-mobile-professional' not in s:
+              s=s.replace('</head>',css+'\n</head>',1)
+          p.write_text(s)
+          sw=Path('www/sw.js')
+          if sw.exists():
+              sw.write_text(sw.read_text().replace('roglex-construction-v1773','roglex-construction-v1773-mobile2'))
+          PY
       - name: Sync web app
         run: npx cap sync android
       - name: Build debug APK
