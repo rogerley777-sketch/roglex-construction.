@@ -2,7 +2,7 @@ name: Build ROGLEX Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, feature/google-auth-v1773]
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -306,6 +306,10 @@ jobs:
           sw=Path('www/sw.js')
           if sw.exists(): sw.write_text(sw.read_text().replace('roglex-construction-v1773','roglex-construction-v1773-connection5'))
           PY
+      - name: Install native OAuth plugins
+        run: npm install @capacitor/app@^7.0.1 @capacitor/browser@^7.0.1
+      - name: Configure Google OAuth deep link
+        run: python3 .github/scripts/apply-google-oauth.py
       - name: Sync web app
         run: npx cap sync android
       - name: Build debug APK
