@@ -51,6 +51,8 @@ jobs:
           if sw.exists():
               sw.write_text(sw.read_text().replace('roglex-construction-v1773-cover1','roglex-construction-v1773-cover3'))
           PY
+      - name: Require authenticated ROGLEX account and company membership
+        run: python3 .github/scripts/apply-auth-gate.py
       - name: Install dependencies
         run: npm install
       - name: Create Android project if missing
