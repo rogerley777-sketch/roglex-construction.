@@ -223,6 +223,89 @@ jobs:
           sw=Path('www/sw.js')
           if sw.exists(): sw.write_text(sw.read_text().replace('roglex-construction-v1773','roglex-construction-v1773-authui4'))
           PY
+      - name: Simplify ROGLEX connection center for company users
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('www/index.html')
+          s=p.read_text()
+          script = r"""<style id="roglex-connection-center-v5">
+          #view .rx-connection-advanced{margin:16px 0;padding:14px 16px;border:1px solid #cbd5df;border-radius:12px;background:#f6f8fb;color:#24384d}
+          #view .rx-connection-advanced summary{font-weight:800;color:#10243b;cursor:pointer;padding:4px}
+          #view .rx-connection-advanced[open]{background:#fff}
+          #view .rx-connection-status{display:flex;align-items:center;gap:10px;padding:13px 15px;margin:14px 0;border:1px solid #a9d7c7;border-radius:12px;background:#edf8f3;color:#145b43;font-weight:800}
+          #view .rx-connection-status .rx-dot{width:10px;height:10px;border-radius:50%;background:#16865d;flex:0 0 auto}
+          #view .rx-connection-advanced input{width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+          #view .rx-connection-advanced button{margin-top:10px}
+          </style>
+          <script id="roglex-connection-center-script">
+          (function(){
+            function tidy(){
+              const root=document.getElementById('view'); if(!root)return;
+              const norm=s=>(s||'').replace(/\s+/g,' ').trim().toLowerCase();
+              const leaf=[...root.querySelectorAll('*')].filter(e=>e.children.length===0);
+              const head=leaf.find(e=>norm(e.textContent).includes('1 · conexión del proyecto')||norm(e.textContent).includes('1. conexión del proyecto'));
+              if(head){
+                let card=head;
+                for(let i=0;i<7&&card.parentElement;i++){
+                  if(norm(card.innerText).includes('url de supabase')&&norm(card.innerText).includes('clave publishable')&&norm(card.innerText).includes('comprobar conexión'))break;
+                  card=card.parentElement;
+                }
+                if(!card.querySelector('.rx-connection-advanced')){
+                  const labels=[...card.querySelectorAll('label')].filter(l=>/url de supabase|clave publishable/i.test(l.textContent));
+                  if(labels.length){
+                    const details=document.createElement('details');details.className='rx-connection-advanced';
+                    const summary=document.createElement('summary');summary.textContent='Configuración avanzada de conexión';details.appendChild(summary);
+                    const moved=new Set();
+                    labels.forEach(label=>{
+                      let row=label;
+                      for(let i=0;i<3&&row.parentElement&&row.parentElement!==card;i++){
+                        if(row.querySelector('input,textarea')||row.parentElement.querySelector('input,textarea'))break;
+                        row=row.parentElement;
+                      }
+                      if(row!==card&&!moved.has(row)){moved.add(row);details.appendChild(row);}
+                    });
+                    const help=[...card.querySelectorAll('p,small,div')].find(e=>e.children.length===0&&norm(e.textContent).includes('la clave publishable está diseñada'));
+                    if(help){details.appendChild(help.parentElement===card?help:help);}
+                    const test=[...card.querySelectorAll('button')].find(b=>norm(b.textContent).includes('comprobar conexión'));
+                    if(test){let row=test.parentElement;if(row!==card&&row.children.length<4)details.appendChild(row);else details.appendChild(test);}
+                    const first=labels[0];
+                    first.parentElement.insertBefore(details,first);
+                  }
+                }
+              }
+              const companyHead=leaf.find(e=>norm(e.textContent).includes('2 · cuenta y empresa')||norm(e.textContent).includes('2. cuenta y empresa'));
+              if(companyHead){
+                let card=companyHead;
+                for(let i=0;i<7&&card.parentElement;i++){
+                  if(norm(card.innerText).includes('empresa vinculada'))break;
+                  card=card.parentElement;
+                }
+                const linked=norm(card.innerText).includes('empresa vinculada');
+                if(linked){
+                  const create=[...card.querySelectorAll('button')].find(b=>norm(b.textContent).includes('crear empresa en nube'));
+                  if(create){const row=create.parentElement;if(row&&row!==card)row.hidden=true;else create.hidden=true;}
+                  let status=card.querySelector('.rx-connection-status');
+                  if(!status){
+                    status=document.createElement('div');status.className='rx-connection-status';
+                    status.innerHTML='<span class="rx-dot"></span><span>Cuenta autenticada · Empresa ROGLEX vinculada</span>';
+                    const anchor=[...card.querySelectorAll('p,div')].find(e=>norm(e.textContent).includes('empresa vinculada'));
+                    if(anchor)anchor.insertAdjacentElement('afterend',status);else card.appendChild(status);
+                  }
+                }
+              }
+            }
+            if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tidy);else tidy();
+            const root=document.getElementById('view');
+            if(root)new MutationObserver(()=>tidy()).observe(root,{childList:true,subtree:true});
+          })();
+          </script>"""
+          if 'roglex-connection-center-v5' not in s:
+              s=s.replace('</head>',script+'\\n</head>',1)
+          p.write_text(s)
+          sw=Path('www/sw.js')
+          if sw.exists(): sw.write_text(sw.read_text().replace('roglex-construction-v1773','roglex-construction-v1773-connection5'))
+          PY
       - name: Sync web app
         run: npx cap sync android
       - name: Build debug APK
