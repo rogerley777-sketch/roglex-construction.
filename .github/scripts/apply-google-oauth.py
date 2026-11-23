@@ -65,7 +65,13 @@ oauth = r"""
 })();
 </script>
 """
-s=s.replace('</body>',oauth+'\n</body>',1)
+# IMPORTANT: insert before the final document closing tag, not the first
+# occurrence. The HTML source contains the text '</body>' inside print/export
+# JavaScript strings; replacing the first occurrence corrupts the script.
+if s.lower().count("</body>") < 1:
+    raise SystemExit("No se encontró el cierre final del documento; se cancela sin modificar.")
+head, tail = s.rsplit("</body>", 1)
+s = head + oauth + "\n</body>" + tail
 p.write_text(s)
 
 # Register the exact custom-scheme callback in the generated Android manifest.
