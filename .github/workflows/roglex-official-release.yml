@@ -1,8 +1,6 @@
 name: ROGLEX Official Android App Release
 on:
   workflow_dispatch:
-  push:
-    branches: [release/roglex-full-app]
 jobs:
   build:
     runs-on: ubuntu-latest
