@@ -318,7 +318,7 @@ jobs:
           intent='<intent-filter android:autoVerify="false"><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="com.roglexconstruction.app.test5" android:host="login-callback"/></intent-filter>'
           if 'android:host="login-callback"' not in s:
               if marker not in s: raise SystemExit('No se encontró activity principal en AndroidManifest.xml')
-              s=s.replace(marker,intent+'\\n    '+marker,1)
+              s=s.replace(marker,intent+'\n    '+marker,1)
           p.write_text(s)
           PY
       - name: Sync web app
