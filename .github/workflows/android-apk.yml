@@ -354,7 +354,7 @@ jobs:
                 let pill=el.closest('.rx-cloud-state')||el;
                 pill.classList.add('rx-cloud-state');
                 const online=navigator.onLine;
-                pill.innerHTML='<span class="rx-state-dot" style="background:'+(online?'#25b982':'#e32936')+'"></span><span>'+(online?'Conexión disponible · datos locales protegidos':'Sin conexión · guardado en este dispositivo')+'</span>';
+                pill.innerHTML='<span class="rx-state-dot" style="background:'+(online?'#25b982':'#e32936')+'"></span><span>'+(online?'Conexión disponible · datos locales protegidos':'Sin conexión · modo sin conexión')+'</span>';
                 pill.setAttribute('aria-live','polite');
               });
             }
