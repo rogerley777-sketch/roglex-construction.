@@ -535,7 +535,7 @@ jobs:
           <resources><color name="roglex_launcher_bg">#0C0C0C</color></resources>
           """)
           adaptive=Path('android/app/src/main/res/mipmap-anydpi-v26')
-          xml='<?xml version="1.0" encoding="utf-8"?>\\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/roglex_launcher_bg"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>\\n'
+          xml='<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/roglex_launcher_bg"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>'
           (adaptive/'ic_launcher.xml').write_text(xml)
           (adaptive/'ic_launcher_round.xml').write_text(xml)
           print('Approved graphite-white-red ROGLEX option 2 applied to final web and Android launcher assets.')
