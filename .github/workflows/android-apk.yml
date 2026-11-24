@@ -327,7 +327,7 @@ jobs:
               const root=document.body;
               const nodes=[...root.querySelectorAll('*')].filter(e=>e.children.length===0&&/guardado local/i.test(e.textContent||''));
               const brand=[...root.querySelectorAll('*')].filter(e=>e.children.length===0&&/^\\s*ROGLEX\\s*\\/\\s*$/i.test(e.textContent||''));
-              brand.forEach(e=>{if(!e.querySelector('.rx-brand-mark'))e.innerHTML='<span class="rx-brand-mark">R</span>ROGLEX /';});
+              brand.forEach(e=>{if(!e.querySelector('.rx-brand-mark'))e.innerHTML='<span class="rx-brand-mark"><svg viewBox="0 0 64 64" role="img" aria-label="R"><path d="M10 53V11h25c12 0 19 6 19 16 0 8-4 13-12 15l13 11H38L26 43h-5v10z" fill="#c7cbd1"/><path d="M21 22v11h13c5 0 8-2 8-6s-3-5-8-5z" fill="#202328"/><path d="M9 14L29 14 20 22H9z" fill="#e32930"/><path d="M24 52h28l-7-7H31z" fill="#e32930"/></svg></span><span class="rx-brand-word">ROGLEX<em>.</em></span>';});
               nodes.forEach(el=>{
                 let pill=el.closest('.rx-cloud-state')||el;
                 pill.classList.add('rx-cloud-state');
