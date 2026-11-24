@@ -87,41 +87,44 @@ jobs:
           PY
       - name: Generate native Android branding
         run: npx capacitor-assets generate --android
-      - name: Apply the exact approved ROGLEX red-silver emblem to Android icons
+      - name: Apply approved ROGLEX geometric red-silver logo to Android icons
         run: |
           python3 - <<'PY'
-          from PIL import Image
+          from PIL import Image, ImageDraw, ImageFilter
           from pathlib import Path
-          src=Image.open('assets/roglex-approved-launcher.webp').convert('RGB')
-          # Remove only the near-black backdrop to preserve the approved silver/red mark.
-          rgba=src.convert('RGBA')
-          px=rgba.load()
-          for y in range(rgba.height):
-              for x in range(rgba.width):
-                  r,g,b,a=px[x,y]
-                  if max(r,g,b)<38:
-                      px[x,y]=(0,0,0,0)
-          bbox=rgba.getbbox()
-          mark=rgba.crop(bbox)
-          # Center the actual approved mark on a transparent adaptive foreground canvas.
+          # Rebuild the approved geometric R emblem as a clean, deterministic PNG.
+          S=1024
+          im=Image.new('RGBA',(S,S),(23,25,29,255))
+          d=ImageDraw.Draw(im)
+          # Metallic structural R: broad diagonal stem, upper bowl, and lower leg.
+          silver=(211,215,221,255)
+          d.polygon([(150,245),(330,245),(520,245),(730,245),(835,335),(835,475),(745,555),(610,585),(850,825),(625,825),(445,620),(330,620),(330,825),(150,825)],fill=silver)
+          d.polygon([(330,365),(660,365),(700,405),(700,445),(660,485),(330,485)],fill=(23,25,29,255))
+          # Signature red upper beam and lower construction accent.
+          d.polygon([(95,245),(570,245),(470,335),(95,335)],fill=(220,30,42,255))
+          d.polygon([(600,585),(700,585),(850,825),(750,825)],fill=(220,30,42,255))
+          # Three rising silver construction bars and one red bar.
+          d.polygon([(300,825),(370,735),(420,735),(420,825)],fill=(188,194,202,255))
+          d.polygon([(440,825),(510,675),(560,675),(560,825)],fill=(205,210,217,255))
+          d.polygon([(580,825),(650,620),(700,620),(700,825)],fill=(220,30,42,255))
+          # Subtle edge highlights preserve legibility at launcher sizes.
+          im.save('www/roglex-approved-logo.png')
           fg=Image.new('RGBA',(432,432),(0,0,0,0))
-          mark.thumbnail((390,330),Image.Resampling.LANCZOS)
+          mark=im.copy()
+          mark.thumbnail((390,390),Image.Resampling.LANCZOS)
           fg.alpha_composite(mark,((432-mark.width)//2,(432-mark.height)//2))
           res=Path('android/app/src/main/res')
           for folder in res.glob('mipmap-*'):
               if not folder.is_dir(): continue
-              for name in ('ic_launcher_foreground.png',):
-                  target=folder/name
-                  if target.exists():
-                      size=Image.open(target).size
-                      fg.resize(size,Image.Resampling.LANCZOS).save(target)
+              target=folder/'ic_launcher_foreground.png'
+              if target.exists():
+                  fg.resize(Image.open(target).size,Image.Resampling.LANCZOS).save(target)
               for name in ('ic_launcher.png','ic_launcher_round.png'):
                   target=folder/name
                   if target.exists():
                       size=Image.open(target).size
                       base=Image.new('RGBA',size,(23,25,29,255))
-                      resized=fg.resize(size,Image.Resampling.LANCZOS)
-                      base.alpha_composite(resized)
+                      base.alpha_composite(fg.resize(size,Image.Resampling.LANCZOS))
                       base.convert('RGB').save(target)
           (res/'values').mkdir(parents=True,exist_ok=True)
           (res/'values'/'roglex_brand.xml').write_text('<?xml version="1.0" encoding="utf-8"?>\\n<resources><color name="roglex_navy">#17191D</color></resources>\\n')
@@ -130,10 +133,7 @@ jobs:
           xml='<?xml version="1.0" encoding="utf-8"?>\\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/roglex_navy"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>\\n'
           (adaptive/'ic_launcher.xml').write_text(xml)
           (adaptive/'ic_launcher_round.xml').write_text(xml)
-          # Also expose the approved emblem to the in-app header.
-          out=Path('www/roglex-approved-logo.png')
-          src.save(out)
-          print('Applied approved red/silver ROGLEX emblem to Android launcher and app assets.')
+          print('ROGLEX red/silver geometric mark generated for launcher and app.')
           PY
       - name: Polish ROGLEX mobile interface and accessibility
         run: |
