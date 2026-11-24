@@ -25,6 +25,8 @@ jobs:
           echo "Base restaurada desde WEB_SOURCE; portada exacta extraída sin modificar index.html."
       - name: Require authenticated ROGLEX account and company membership
         run: python3 .github/scripts/apply-auth-gate.py
+      - name: Integrate membership plan selection, proof upload and payment request
+        run: python3 .github/scripts/apply-membership-payment-ui.py
       - name: Install dependencies
         run: npm install
       - name: Create Android project if missing
