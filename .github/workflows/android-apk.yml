@@ -418,7 +418,7 @@ jobs:
           })();
           </script>"""
           if 'roglex-approved-logo-v1' not in s:
-              s=s.replace('</body>',js+'\n</body>',1)
+              s=s.rsplit('</body>',1)[0]+js+'\n</body>'+s.rsplit('</body>',1)[1]
           p.write_text(s)
           # Matching Android launcher artwork: navy field, white structural R, gold accent.
           def draw_logo(size):
