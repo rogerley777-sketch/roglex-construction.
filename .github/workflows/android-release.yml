@@ -112,7 +112,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          RUN_ID="${{ github.event.workflow_run.id }}"
+          RUN_ID="${{ steps.source.outputs.run_id }}"
           TAG="roglex-oficial-${RUN_ID}"
           gh release create "$TAG" signed/ROGLEX-ANDROID-OFICIAL.apk signed/package-id.txt \
             --title "ROGLEX Android oficial firmada - ${RUN_ID}" \
