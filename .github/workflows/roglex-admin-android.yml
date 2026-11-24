@@ -1,0 +1,67 @@
+name: ROGLEX Admin - APK Android independiente
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/roglex-admin-standalone
+    paths:
+      - 'roglex-admin-android/**'
+      - '.github/workflows/roglex-admin-android.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: roglex-admin-android
+  cancel-in-progress: false
+jobs:
+  build-admin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: roglex-admin-android/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Instalar Capacitor y preparar Android independiente
+        working-directory: roglex-admin-android
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+      - name: Compilar APK release
+        working-directory: roglex-admin-android/android
+        run: ./gradlew assembleRelease
+      - name: Verificar paquete independiente
+        working-directory: roglex-admin-android/android
+        run: |
+          test -s app/build/outputs/apk/release/app-release-unsigned.apk
+          $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)/aapt dump badging app/build/outputs/apk/release/app-release-unsigned.apk | grep "package: name='com.roglex.admin.official'"
+      - name: Firmar con la clave oficial protegida
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_B64" && test -n "$STORE_PASSWORD" && test -n "$KEY_ALIAS" && test -n "$KEY_PASSWORD"
+          mkdir -p signed
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > admin.keystore
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          "$BT/zipalign" -f -p 4 roglex-admin-android/android/app/build/outputs/apk/release/app-release-unsigned.apk signed/roglex-admin-aligned.apk
+          "$BT/apksigner" sign --ks admin.keystore --ks-key-alias "$KEY_ALIAS" --ks-pass "pass:$STORE_PASSWORD" --key-pass "pass:$KEY_PASSWORD" --out signed/ROGLEX-ADMIN-OFICIAL.apk signed/roglex-admin-aligned.apk
+          "$BT/apksigner" verify --verbose --print-certs signed/ROGLEX-ADMIN-OFICIAL.apk
+          "$BT/aapt" dump badging signed/ROGLEX-ADMIN-OFICIAL.apk | tee signed/package.txt
+          grep "package: name='com.roglex.admin.official'" signed/package.txt
+          rm -f admin.keystore signed/roglex-admin-aligned.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ROGLEX-ADMIN-ANDROID-OFICIAL
+          path: signed/ROGLEX-ADMIN-OFICIAL.apk
+          if-no-files-found: error
+          retention-days: 90
