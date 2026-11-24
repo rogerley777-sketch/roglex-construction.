@@ -23,34 +23,6 @@ jobs:
           unzip -p ROGLEX_V1773_PORTADA_PRO.zip www/roglex-cover.jpg > www/roglex-cover.jpg
           test -s www/roglex-cover.jpg
           echo "Base restaurada desde WEB_SOURCE; portada exacta extraída sin modificar index.html."
-      - name: Put the exact approved full cover first on app launch
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          p=Path('www/index.html')
-          s=p.read_text()
-          css = """<style id="roglex-approved-cover-style">
-          #roglex-welcome{position:fixed;inset:0;z-index:2147483647;background:#06101d;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;box-sizing:border-box}
-          #roglex-welcome img{display:block;width:100%;height:calc(100dvh - 76px);object-fit:contain;object-position:center}
-          #roglex-welcome button{flex:0 0 54px;width:min(100%,520px);margin-top:8px;border:1px solid #f4bd32;border-radius:12px;background:linear-gradient(110deg,#f4bd32,#e98716);color:#101827;font-size:16px;font-weight:900;letter-spacing:.04em}
-          #roglex-welcome[hidden]{display:none}
-          </style>"""
-          if 'roglex-approved-cover-style' not in s:
-              s=s.replace('</head>',css+'\n</head>',1)
-          overlay = """<div id="roglex-welcome" role="dialog" aria-label="Portada ROGLEX Construction"><img src="./roglex-cover.jpg" alt="Portada oficial ROGLEX Construction completa"><button type="button" onclick="document.getElementById('roglex-welcome').hidden=true">ENTRAR A ROGLEX</button></div>"""
-          if 'id="roglex-welcome"' not in s:
-              m=re.search(r'<body[^>]*>',s,re.I)
-              if not m:
-                  raise SystemExit('No se encontró la etiqueta body en www/index.html')
-              s=s[:m.end()]+'\n'+overlay+'\n'+s[m.end():]
-          if not Path('www/roglex-cover.jpg').is_file():
-              raise SystemExit('No se encontró www/roglex-cover.jpg')
-          p.write_text(s)
-          sw=Path('www/sw.js')
-          if sw.exists():
-              sw.write_text(sw.read_text().replace('roglex-construction-v1773-cover1','roglex-construction-v1773-cover3'))
-          PY
       - name: Require authenticated ROGLEX account and company membership
         run: python3 .github/scripts/apply-auth-gate.py
       - name: Install dependencies
