@@ -19,22 +19,34 @@ function roglexRenderAuthGate(v){
  <p class="small muted" style="text-align:center;margin:18px 0 0">Tus datos locales permanecen guardados. El panel y los módulos no se muestran hasta verificar tu membresía.</p></section>`;
 }
 async function roglexGateRecheck(){
- window.ROGLEX_AUTH_GATE_MESSAGE='Verificando tu cuenta y membresía en el servidor…';render();
- try{await roglexVerifyMembership();window.ROGLEX_AUTH_GATE_OPEN=true;render();}
+ window.ROGLEX_AUTH_GATE_MESSAGE='Verificando cuenta, empresa y membresía…';render();
+ try{await roglexVerifyMembership();render();}
  catch(e){window.ROGLEX_AUTH_GATE_OPEN=false;window.ROGLEX_AUTH_GATE_MESSAGE=e.message||'No se pudo verificar el acceso.';render();}
 }
 async function roglexVerifyMembership(){
+ window.ROGLEX_AUTH_GATE_OPEN=false;window.ROGLEX_MEMBERSHIP_HTML='';
  const ss=sbSession();if(!ss?.access_token)throw Error('Inicia sesión con tu correo y contraseña.');
  const me=await sbFetch('/auth/v1/user');if(!me?.id)throw Error('Supabase no pudo validar tu sesión. Inicia sesión nuevamente.');
  localStorage.setItem('roglex_sb_user',JSON.stringify(me));
  const rows=await sbFetch('/rest/v1/roglex_members?user_id=eq.'+encodeURIComponent(me.id)+'&select=organization_id,role&order=created_at.asc');
- if(!Array.isArray(rows)||!rows.length){localStorage.removeItem('roglex_sb_org_id');localStorage.removeItem('roglex_sb_org_name');throw Error('Tu cuenta existe, pero todavía no está autorizada en una empresa ROGLEX. Solicita al propietario que te agregue como miembro.');}
+ if(!Array.isArray(rows)||!rows.length){localStorage.removeItem('roglex_sb_org_id');localStorage.removeItem('roglex_sb_org_name');window.ROGLEX_AUTH_GATE_MESSAGE='Cuenta creada · autorización de empresa pendiente';window.ROGLEX_MEMBERSHIP_HTML='<section style="padding:16px;margin:12px 0;border:1px solid #c7cbd1;border-radius:14px;background:#fff;color:#202328"><h2 style="margin:0 0 8px;color:#202328">Membresía ROGLEX</h2><b style="color:#a90f18">Pendiente de autorización</b><p>Tu cuenta ya existe. El propietario debe vincularla a una empresa y asignar una membresía. Tus datos locales se conservan.</p></section>';return false;}
  const membership=rows[0];if(!membership.organization_id)throw Error('La membresía no tiene una empresa vinculada. Contacta al propietario.');
  const orgRows=await sbFetch('/rest/v1/roglex_organizations?id=eq.'+encodeURIComponent(membership.organization_id)+'&select=name');
  if(!orgRows?.length)throw Error('No se pudo verificar la empresa asociada a tu cuenta.');
+ const licenses=await sbFetch('/rest/v1/roglex_licenses?organization_id=eq.'+encodeURIComponent(membership.organization_id)+'&select=plan,status,max_users,starts_at,expires_at,activated_at');
+ const lic=Array.isArray(licenses)&&licenses.length?licenses[0]:null;
  localStorage.setItem('roglex_sb_org_id',membership.organization_id);localStorage.setItem('roglex_sb_org_name',orgRows[0].name||'ROGLEX Construction');
- window.ROGLEX_AUTH_GATE_OPEN=true;window.ROGLEX_AUTH_GATE_MESSAGE='Acceso autorizado · '+(orgRows[0].name||'ROGLEX Construction')+' · '+membership.role;
- return membership;
+ const fmt=v=>v?new Date(v).toLocaleDateString('es-PE'):'Sin límite';
+ const planNames={interno:'Interno',demo:'Demostración',pyme:'Pyme',empresa:'Empresa',corporativo:'Corporativo'};
+ if(!lic){window.ROGLEX_AUTH_GATE_MESSAGE='Empresa vinculada · falta asignar una membresía';window.ROGLEX_MEMBERSHIP_HTML='<section style="padding:16px;margin:12px 0;border:1px solid #c7cbd1;border-radius:14px;background:#fff;color:#202328"><h2 style="margin:0 0 8px;color:#202328">Membresía ROGLEX</h2><b style="color:#a90f18">Sin plan asignado</b><p>La empresa está vinculada, pero el propietario todavía debe asignar un plan.</p></section>';return false;}
+ const now=Date.now(),starts=lic.starts_at?new Date(lic.starts_at).getTime():0,expires=lic.expires_at?new Date(lic.expires_at).getTime():Infinity;
+ const dateValid=(!starts||starts<=now)&&expires>now;
+ const active=['active','trial'].includes(lic.status)&&dateValid;
+ const statusNames={pending:'Pendiente de activación',trial:'Prueba activa',active:'Activa',suspended:'Suspendida',expired:'Vencida',cancelled:'Cancelada'};
+ const statusColor=active?'#16845b':'#b42332';
+ window.ROGLEX_MEMBERSHIP_HTML='<section style="padding:16px;margin:12px 0;border:1px solid #c7cbd1;border-radius:14px;background:#fff;color:#202328"><h2 style="margin:0 0 10px;color:#202328">Tu membresía ROGLEX</h2><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><small style="color:#68778a">Empresa</small><p style="margin:3px 0 10px;font-weight:700">'+esc(orgRows[0].name||'ROGLEX Construction')+'</p></div><div><small style="color:#68778a">Plan</small><p style="margin:3px 0 10px;font-weight:700">'+esc(planNames[lic.plan]||lic.plan)+'</p></div></div><p style="margin:5px 0;color:'+statusColor+';font-weight:800">● '+esc(statusNames[lic.status]||lic.status)+'</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px"><div style="padding:10px;background:#f1f2f4;border-radius:9px"><small>Usuarios permitidos</small><strong style="display:block">'+Number(lic.max_users||0)+'</strong></div><div style="padding:10px;background:#f1f2f4;border-radius:9px"><small>Vigencia hasta</small><strong style="display:block">'+fmt(lic.expires_at)+'</strong></div></div></section>';
+ if(!active){window.ROGLEX_AUTH_GATE_MESSAGE='Membresía '+(statusNames[lic.status]||lic.status).toLowerCase()+' · el acceso a módulos está pausado; tus datos locales se conservan.';return false;}
+ window.ROGLEX_AUTH_GATE_OPEN=true;window.ROGLEX_AUTH_GATE_MESSAGE='Acceso autorizado · '+(orgRows[0].name||'ROGLEX Construction')+' · '+membership.role;return true;
 }
 """
 needle='function render(){let v=document.getElementById("view");if(page==="integrations")'
