@@ -1,0 +1,1 @@
+ROGLEX approved app identity: graphite background, metallic white/silver R and construction skyline, red swoosh and red accent. Source: roglex-approved-option2-icon.webp.b64. The Android APK workflow decodes this source and applies it as the final web and native launcher icon after Capacitor sync, before APK build.
