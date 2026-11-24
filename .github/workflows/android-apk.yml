@@ -446,6 +446,31 @@ jobs:
                           im.save(target)
           print('Identidad visual ROGLEX navy, white and gold integrated in web and Android resources.')
           PY
+      - name: Restore exact approved ROGLEX logo option 2 from repository asset
+        run: |
+          python3 - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          source_path=Path('assets/roglex-approved-launcher.webp')
+          if not source_path.is_file():
+              raise SystemExit('Missing exact approved ROGLEX launcher artwork')
+          source=Image.open(source_path).convert('RGBA')
+          source.save('www/roglex-approved-logo.png')
+          res=Path('android/app/src/main/res')
+          applied=[]
+          for folder in res.glob('mipmap-*'):
+              if not folder.is_dir(): continue
+              for name in ('ic_launcher.png','ic_launcher_round.png','ic_launcher_foreground.png'):
+                  target=folder/name
+                  if target.exists():
+                      size=Image.open(target).size
+                      source.resize(size,Image.Resampling.LANCZOS).save(target)
+                      applied.append(str(target))
+          if not applied:
+              raise SystemExit('No Android launcher resources were updated')
+          print('Exact repository-approved ROGLEX logo option 2 restored:', source_path)
+          print('Updated Android icon resources:', len(applied))
+          PY
       - name: Sync web app
         run: npx cap sync android
       - name: Register official ROGLEX OAuth deep link
