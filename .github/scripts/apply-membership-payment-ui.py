@@ -56,7 +56,7 @@ payment_ui = r"""
     const button=$('rx-pay-submit'),status=$('rx-pay-status');
     const payer=$('rx-pay-payer').value.trim(),reference=$('rx-pay-reference').value.trim(),file=$('rx-pay-proof').files[0];
     if(!payer||!reference||!file){status.textContent='Completa el titular, número de operación y adjunta el comprobante.';return;}
-    if(file.size>8*1024*1024){status.textContent='El comprobante no puede superar 8 MB.';return;}
+    if(file.size>5*1024*1024){status.textContent='El comprobante no puede superar 5 MB.';return;}
     if(!/^(image\/(jpeg|png|webp)|application\/pdf)$/i.test(file.type)){status.textContent='Adjunta una imagen JPG, PNG, WEBP o un PDF.';return;}
     button.disabled=true;button.textContent='Enviando…';status.textContent='Validando tu cuenta y enviando el comprobante…';
     try{
