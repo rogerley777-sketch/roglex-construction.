@@ -8,7 +8,7 @@ on:
       - 'roglex-admin-android/**'
       - '.github/workflows/roglex-admin-android.yml'
 permissions:
-  contents: read
+  contents: write
   actions: read
 concurrency:
   group: roglex-admin-android
@@ -63,3 +63,13 @@ jobs:
           path: signed/ROGLEX-ADMIN-OFICIAL.apk
           if-no-files-found: error
           retention-days: 90
+
+      - name: Publicar APK instalable para descarga directa
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="roglex-admin-android-${GITHUB_RUN_ID}"
+          gh release create "$TAG" signed/ROGLEX-ADMIN-OFICIAL.apk \
+            --title "ROGLEX ADMIN Android oficial" \
+            --notes "Aplicación Android independiente. Paquete: com.roglex.admin.official. APK firmada y verificada."
