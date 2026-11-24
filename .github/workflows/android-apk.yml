@@ -127,10 +127,10 @@ jobs:
                       base.alpha_composite(fg.resize(size,Image.Resampling.LANCZOS))
                       base.convert('RGB').save(target)
           (res/'values').mkdir(parents=True,exist_ok=True)
-          (res/'values'/'roglex_brand.xml').write_text('<?xml version="1.0" encoding="utf-8"?>\\n<resources><color name="roglex_navy">#17191D</color></resources>\\n')
+          (res/'values'/'roglex_brand.xml').write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="roglex_navy">#17191D</color></resources>\n')
           adaptive=res/'mipmap-anydpi-v26'
           adaptive.mkdir(parents=True,exist_ok=True)
-          xml='<?xml version="1.0" encoding="utf-8"?>\\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/roglex_navy"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>\\n'
+          xml='<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/roglex_navy"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>\n'
           (adaptive/'ic_launcher.xml').write_text(xml)
           (adaptive/'ic_launcher_round.xml').write_text(xml)
           print('ROGLEX red/silver geometric mark generated for launcher and app.')
@@ -367,7 +367,7 @@ jobs:
           })();
           </script>"""
           if 'roglex-red-steel-v1' not in s:
-              s=s.replace('</head>',css+'\\n'+js+'\\n</head>',1)
+              s=s.replace('</head>',css+'\n'+js+'\n</head>',1)
           p.write_text(s)
           sw=Path('www/sw.js')
           if sw.exists(): sw.write_text(sw.read_text().replace('roglex-construction-v1773','roglex-construction-v1773-redsteel1'))
