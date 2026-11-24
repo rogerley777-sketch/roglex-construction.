@@ -10,3 +10,5 @@ The debug APK is for installation/testing. A signed release APK/AAB for Google P
 El flujo de selección de membresía y envío de comprobantes está integrado en el proceso de compilación Android.
 
 Compilación Android actualizada con botones de planes y envío de comprobantes.
+
+Límite de comprobante alineado al bucket privado: 5 MB.
