@@ -1,0 +1,1 @@
+Launcher icon XML generation uses literal multiline XML strings so Android adaptive icon resources remain valid.
