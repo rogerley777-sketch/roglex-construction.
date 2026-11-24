@@ -540,7 +540,7 @@ jobs:
           (adaptive/'ic_launcher_round.xml').write_text(xml)
           print('Approved graphite-white-red ROGLEX option 2 applied to final web and Android launcher assets.')
           PY
-          python3 -c "from PIL import Image; Image.open('/tmp/roglex-option2.jpg').save('www/roglex-approved-logo.webp', 'WEBP', quality=90)"
+          python3 -c "from PIL import Image; Image.open('/tmp/roglex-option2.webp').save('www/roglex-approved-logo.webp', 'WEBP', quality=90)"
           python3 - <<'PY'
           import json
           from pathlib import Path
