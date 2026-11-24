@@ -507,12 +507,12 @@ jobs:
         run: |
           set -euo pipefail
           test -s assets/roglex-approved-option2-icon.webp.b64
-          base64 -d assets/roglex-approved-option2-icon.webp.b64 > /tmp/roglex-option2.jpg
+          base64 -d assets/roglex-approved-option2-icon.webp.b64 > /tmp/roglex-option2.webp
           mkdir -p www/icons android/app/src/main/res/values android/app/src/main/res/mipmap-anydpi-v26
           python3 - <<'PY'
           from PIL import Image
           from pathlib import Path
-          src=Image.open('/tmp/roglex-option2.jpg').convert('RGBA')
+          src=Image.open('/tmp/roglex-option2.webp').convert('RGBA')
           src.resize((512,512),Image.Resampling.LANCZOS).save('www/roglex-approved-logo.png')
           for size in (192,512):
               src.resize((size,size),Image.Resampling.LANCZOS).save(f'www/icons/roglex-{size}.png')
