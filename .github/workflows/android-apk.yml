@@ -87,31 +87,53 @@ jobs:
           PY
       - name: Generate native Android branding
         run: npx capacitor-assets generate --android
-      - name: Replace every Android adaptive launcher icon with ROGLEX monogram
+      - name: Apply the exact approved ROGLEX red-silver emblem to Android icons
         run: |
           python3 - <<'PY'
-          from PIL import Image, ImageDraw
+          from PIL import Image
           from pathlib import Path
-          import re
-          # Transparent foreground layer: white structural R and gold construction accent.
-          im=Image.new('RGBA',(432,432),(0,0,0,0))
-          d=ImageDraw.Draw(im)
-          d.polygon([(92,72),(245,72),(340,156),(340,207),(275,260),(350,360),(255,360),(176,263),(160,263),(160,360),(92,360)],fill=(248,250,252,255))
-          d.polygon([(160,145),(235,145),(265,174),(235,203),(160,203)],fill=(16,36,59,255))
-          d.line((278,284,365,372),fill=(232,173,39,255),width=24)
-          for folder in Path('android/app/src/main/res').glob('mipmap-*'):
-              if folder.is_dir() and (folder/'ic_launcher_foreground.png').exists():
-                  size=Image.open(folder/'ic_launcher_foreground.png').size
-                  im.resize(size,Image.Resampling.LANCZOS).save(folder/'ic_launcher_foreground.png')
+          src=Image.open('assets/roglex-approved-launcher.webp').convert('RGB')
+          # Remove only the near-black backdrop to preserve the approved silver/red mark.
+          rgba=src.convert('RGBA')
+          px=rgba.load()
+          for y in range(rgba.height):
+              for x in range(rgba.width):
+                  r,g,b,a=px[x,y]
+                  if max(r,g,b)<38:
+                      px[x,y]=(0,0,0,0)
+          bbox=rgba.getbbox()
+          mark=rgba.crop(bbox)
+          # Center the actual approved mark on a transparent adaptive foreground canvas.
+          fg=Image.new('RGBA',(432,432),(0,0,0,0))
+          mark.thumbnail((390,330),Image.Resampling.LANCZOS)
+          fg.alpha_composite(mark,((432-mark.width)//2,(432-mark.height)//2))
           res=Path('android/app/src/main/res')
+          for folder in res.glob('mipmap-*'):
+              if not folder.is_dir(): continue
+              for name in ('ic_launcher_foreground.png',):
+                  target=folder/name
+                  if target.exists():
+                      size=Image.open(target).size
+                      fg.resize(size,Image.Resampling.LANCZOS).save(target)
+              for name in ('ic_launcher.png','ic_launcher_round.png'):
+                  target=folder/name
+                  if target.exists():
+                      size=Image.open(target).size
+                      base=Image.new('RGBA',size,(23,25,29,255))
+                      resized=fg.resize(size,Image.Resampling.LANCZOS)
+                      base.alpha_composite(resized)
+                      base.convert('RGB').save(target)
           (res/'values').mkdir(parents=True,exist_ok=True)
-          colors=res/'values'/'roglex_brand.xml'
-          colors.write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="roglex_navy">#10243B</color></resources>\n')
+          (res/'values'/'roglex_brand.xml').write_text('<?xml version="1.0" encoding="utf-8"?>\\n<resources><color name="roglex_navy">#17191D</color></resources>\\n')
           adaptive=res/'mipmap-anydpi-v26'
           adaptive.mkdir(parents=True,exist_ok=True)
-          xml='<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/roglex_navy"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>\n'
+          xml='<?xml version="1.0" encoding="utf-8"?>\\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/roglex_navy"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>\\n'
           (adaptive/'ic_launcher.xml').write_text(xml)
           (adaptive/'ic_launcher_round.xml').write_text(xml)
+          # Also expose the approved emblem to the in-app header.
+          out=Path('www/roglex-approved-logo.png')
+          src.save(out)
+          print('Applied approved red/silver ROGLEX emblem to Android launcher and app assets.')
           PY
       - name: Polish ROGLEX mobile interface and accessibility
         run: |
@@ -390,7 +412,7 @@ jobs:
               s=s.replace('</head>',css+'\n</head>',1)
           js = """<script id="roglex-approved-logo-v1">
           (function(){
-            const mark='<span class="rx-brand-mark"><svg viewBox="0 0 64 64" role="img" aria-label="R"><path d="M10 53V11h25c12 0 19 6 19 16 0 8-4 13-12 15l13 11H38L26 43h-5v10z" fill="#c7cbd1"/><path d="M21 22v11h13c5 0 8-2 8-6s-3-5-8-5z" fill="#202328"/><path d="M9 14L29 14 20 22H9z" fill="#e32930"/><path d="M24 52h28l-7-7H31z" fill="#e32930"/></svg></span>';
+            const mark='<span class="rx-brand-mark"><img src="./roglex-approved-logo.png" alt="ROGLEX" style="width:38px;height:38px;object-fit:contain;display:block"></span>';
             function brand(){
               document.querySelectorAll('body *').forEach(e=>{
                 if(e.children.length===0 && /^\s*ROGLEX\s*\/\s*$/i.test(e.textContent||'') && !e.dataset.rxLogo){
