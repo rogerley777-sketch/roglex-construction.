@@ -306,6 +306,48 @@ jobs:
           sw=Path('www/sw.js')
           if sw.exists(): sw.write_text(sw.read_text().replace('roglex-construction-v1773','roglex-construction-v1773-connection5'))
           PY
+      - name: Apply ROGLEX red-steel identity and honest connection indicator
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('www/index.html')
+          s=p.read_text()
+          css = """<style id="roglex-red-steel-v1">
+          :root{--rx-yellow:#e32936!important;--rx-gold:#e32936!important;--rx-red:#e32936;--rx-steel:#c8d0d9}
+          #roglex-welcome button{background:linear-gradient(110deg,#e32936,#a90f20)!important;border-color:#f05a64!important;color:#fff!important}
+          #view button.primary,#view .btn-primary,#view button[style*="e8ad"],#view button[style*="f4bd"],#view .btn.primary{background:linear-gradient(110deg,#e32936,#b51225)!important;border-color:#e32936!important;color:#fff!important}
+          #view [style*="#e8ad27"],#view [style*="#e8ad"],#view [style*="#f4bd32"]{border-color:#e32936!important}
+          .rx-cloud-state{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid #45627d;border-radius:999px;background:#10243b;color:#dce7f1;font-size:13px;font-weight:700}
+          .rx-cloud-state .rx-state-dot{width:8px;height:8px;border-radius:50%;background:#e32936;box-shadow:0 0 9px #e3293677}
+          .rx-brand-mark{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;margin-right:8px;border:2px solid #e32936;border-radius:8px;color:#fff;font-weight:900;font-style:italic;transform:skew(-7deg)}
+          </style>"""
+          js = """<script id="roglex-cloud-connectivity-v1">
+          (function(){
+            function paint(){
+              const root=document.getElementById('view')||document.body;
+              const nodes=[...root.querySelectorAll('*,body>*')].filter(e=>e.children.length===0&&/guardado local/i.test(e.textContent||''));
+              nodes.forEach(el=>{
+                let pill=el.closest('.rx-cloud-state')||el;
+                pill.classList.add('rx-cloud-state');
+                const online=navigator.onLine;
+                pill.innerHTML='<span class="rx-state-dot" style="background:'+(online?'#25b982':'#e32936')+'"></span><span>'+(online?'Conexión disponible · datos locales protegidos':'Sin conexión · guardado en este dispositivo')+'</span>';
+                pill.setAttribute('aria-live','polite');
+              });
+            }
+            window.addEventListener('online',paint);
+            window.addEventListener('offline',paint);
+            if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',paint);else paint();
+            const target=document.getElementById('view');
+            if(target)new MutationObserver(()=>paint()).observe(target,{childList:true,subtree:true});
+            setTimeout(paint,700);setTimeout(paint,1800);
+          })();
+          </script>"""
+          if 'roglex-red-steel-v1' not in s:
+              s=s.replace('</head>',css+'\\n'+js+'\\n</head>',1)
+          p.write_text(s)
+          sw=Path('www/sw.js')
+          if sw.exists(): sw.write_text(sw.read_text().replace('roglex-construction-v1773','roglex-construction-v1773-redsteel1'))
+          PY
       - name: Sync web app
         run: npx cap sync android
       - name: Register official ROGLEX OAuth deep link
