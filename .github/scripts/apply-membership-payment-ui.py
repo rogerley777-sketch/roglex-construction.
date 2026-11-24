@@ -100,5 +100,33 @@ if 'roglex-membership-payment-ui' not in s:
         raise SystemExit("No se encontró el cierre final </body>")
     s = s[:body_end] + payment_ui + '\n' + s[body_end:]
 
+
+# Conciliación segura del catálogo: recupera recursos remotos faltantes sin borrar
+# los locales. Si un mismo ID tiene contenidos distintos, detiene la sincronización.
+sync_anchor = "        if(module==='finance'){"
+sync_patch = r"""        if(module==='resources'){
+          const localItems=Array.isArray(local?.items)?local.items:[];
+          const remoteItems=Array.isArray(remote.data?.items)?remote.data.items:[];
+          const merged=localItems.map(x=>JSON.parse(JSON.stringify(x)));
+          for(const item of remoteItems){
+            const id=item&&item.id!=null?String(item.id):'';
+            const hit=id?merged.find(x=>x&&x.id!=null&&String(x.id)===id):merged.find(x=>sbCanonicalJSON(x)===sbCanonicalJSON(item));
+            if(hit){
+              if(sbCanonicalJSON(hit)!==sbCanonicalJSON(item))throw Error('Conflicto de catálogo: el recurso '+id+' tiene cambios distintos en el dispositivo y la nube. Se conservaron ambas copias; no se sobrescribió.');
+              continue;
+            }
+            merged.push(JSON.parse(JSON.stringify(item)));
+          }
+          const mergedData={items:merged};
+          const result=await sbFetch('/rest/v1/rpc/roglex_upsert_record',{method:'POST',body:JSON.stringify({p_org_id:org,p_module:module,p_record_id:recordId,p_data:mergedData,p_expected_revision:remoteRev})});
+          const rev=Number(result?.revision||result?.roglex_upsert_record?.revision||0);
+          if(result?.success===false||!Number.isInteger(rev)||rev<=remoteRev)throw Error('Supabase no confirmó la conciliación del catálogo. Ambas copias permanecen intactas.');
+          sbApplyModule(module,mergedData);localStorage.setItem(revKey,String(rev));localStorage.setItem(hashKey,await sbModuleHash(mergedData));pushed++;continue;
+        }
+"""
+if sync_anchor not in s:
+    raise SystemExit("No se encontró el punto de sincronización de recursos; no se modificó index.html.")
+s=s.replace(sync_anchor,sync_patch+sync_anchor,1)
+
 p.write_text(s)
 print("ROGLEX membership plan selection and payment submission integrated.")
