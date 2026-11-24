@@ -462,6 +462,20 @@ jobs:
           EOF
           cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
           echo "Restored exact repository-approved artwork without redrawing or re-encoding it."
+      - name: Apply the approved ROGLEX mark to every web app icon
+        run: |
+          set -e
+          test -s www/roglex-approved-logo.png
+          mkdir -p www/icons
+          python3 - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          src=Image.open('www/roglex-approved-logo.png').convert('RGBA')
+          for size in (192,512):
+              src.resize((size,size),Image.Resampling.LANCZOS).save(f'www/icons/roglex-{size}.png')
+          src.resize((192,192),Image.Resampling.LANCZOS).save('www/favicon.png')
+          print('All PWA icons now use the approved ROGLEX artwork.')
+          PY
       - name: Sync web app
         run: npx cap sync android
       - name: Register official ROGLEX OAuth deep link
