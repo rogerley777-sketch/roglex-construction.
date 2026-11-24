@@ -109,7 +109,13 @@ payment_ui = r"""
 if 'roglex-membership-payment-ui' not in s:
     if '</body>' not in s:
         raise SystemExit("No se encontró </body> para integrar el formulario de membresía")
-    s=s.replace('</body>',payment_ui+'\n</body>',1)
+    # Insert only at the document's final closing body tag. The printable-order HTML
+    # also contains a literal </body> inside a JavaScript string; replacing the first
+    # occurrence corrupts the script and exposes the remaining code as page text.
+    body_end = s.rfind('</body>')
+    if body_end < 0:
+        raise SystemExit("No se encontró el cierre final </body>")
+    s = s[:body_end] + payment_ui + '\n' + s[body_end:]
 
 p.write_text(s)
 print("ROGLEX membership plan selection and payment submission integrated.")
