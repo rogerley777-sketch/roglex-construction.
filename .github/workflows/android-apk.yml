@@ -350,6 +350,89 @@ jobs:
           sw=Path('www/sw.js')
           if sw.exists(): sw.write_text(sw.read_text().replace('roglex-construction-v1773','roglex-construction-v1773-redsteel1'))
           PY
+      - name: Integrate approved ROGLEX graphite-white-red identity and logo
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageDraw, ImageFont
+          import re
+          p=Path('www/index.html')
+          s=p.read_text()
+          css = """<style id="roglex-approved-identity-v1">
+          :root{--rx-red:#d71920;--rx-red-dark:#a90f18;--rx-ink:#17191d;--rx-graphite:#202328;--rx-stone:#f1f2f4;--rx-white:#fff;--rx-steel:#c7cbd1;--rx-line:#d8dbe0}
+          html,body{background:#f1f2f4!important;color:#17191d!important;font-family:Inter,Roboto,Arial,sans-serif!important}
+          body{overflow-x:hidden!important}
+          /* Sidebar and navigation */
+          body aside,body [class*="sidebar"],body [class*="Sidebar"],body nav[aria-label],body .side-nav{background:linear-gradient(180deg,#202328,#101216)!important;color:#fff!important;border-color:#353941!important}
+          body aside *,body [class*="sidebar"] *,body [class*="Sidebar"] *,body .side-nav *{color:#f5f6f7!important}
+          body aside button[aria-current],body [class*="sidebar"] button.active,body [class*="sidebar"] a.active,body nav .active{background:linear-gradient(110deg,#e32930,#b5121b)!important;color:#fff!important;border-color:#e32930!important}
+          /* Main workspace */
+          #view{background:#f1f2f4!important;color:#17191d!important}
+          #view h1,#view h2,#view h3,#view h4,#view strong,#view b{color:#17191d!important}
+          #view p,#view label,#view small,#view span,#view li{opacity:1!important}
+          #view .card,#view .panel,#view [class*="card"],#view [class*="module"],#view [class*="tile"],#view [class*="stat"],#view [class*="metric"],#view [class*="kpi"]{background:linear-gradient(145deg,#fff,#f6f7f8)!important;color:#17191d!important;border:1px solid #d8dbe0!important;border-radius:15px!important;box-shadow:0 5px 16px #11182712!important}
+          #view button.primary,#view .btn-primary,#view button[style*="e8ad"],#view button[style*="f4bd"],#view .btn.primary{background:linear-gradient(110deg,#e32930,#b5121b)!important;border:1px solid #c51b24!important;color:#fff!important}
+          #view button:not(.primary):not(.btn-primary),#view .btn:not(.primary):not(.btn-primary){border-radius:9px!important}
+          #view input,#view select,#view textarea{background:#fff!important;color:#17191d!important;border:1px solid #bfc4cb!important;border-radius:8px!important}
+          #view input::placeholder,#view textarea::placeholder{color:#707780!important;opacity:1!important}
+          #view table{background:#fff!important;border-collapse:separate!important;border-spacing:0!important}
+          #view th{background:#202328!important;color:#fff!important}
+          #view td{color:#252930!important}
+          /* Approved ROGLEX monogram: geometric R in silver and red */
+          .rx-brand-mark{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:40px!important;height:40px!important;margin-right:9px!important;border-radius:9px!important;background:#17191d!important;color:#fff!important;border:1px solid #555b64!important;vertical-align:middle!important}
+          .rx-brand-mark svg{width:34px;height:34px;display:block}
+          .rx-brand-word{font-weight:900!important;letter-spacing:.025em!important;color:#f4f5f6!important}
+          .rx-brand-word em{font-style:normal!important;color:#e32930!important}
+          .rx-cloud-state{background:#202328!important;border:1px solid #555b64!important;color:#fff!important}
+          @media(max-width:700px){#view{max-width:100%!important;box-sizing:border-box!important;padding-left:10px!important;padding-right:10px!important}#view [class*="card"],#view [class*="module"],#view [class*="tile"]{border-radius:12px!important}}
+          </style>"""
+          if 'roglex-approved-identity-v1' not in s:
+              s=s.replace('</head>',css+'\n</head>',1)
+          js = """<script id="roglex-approved-logo-v1">
+          (function(){
+            const mark='<span class="rx-brand-mark"><svg viewBox="0 0 64 64" role="img" aria-label="R"><path d="M10 53V11h25c12 0 19 6 19 16 0 8-4 13-12 15l13 11H38L26 43h-5v10z" fill="#c7cbd1"/><path d="M21 22v11h13c5 0 8-2 8-6s-3-5-8-5z" fill="#202328"/><path d="M9 14L29 14 20 22H9z" fill="#e32930"/><path d="M24 52h28l-7-7H31z" fill="#e32930"/></svg></span>';
+            function brand(){
+              document.querySelectorAll('body *').forEach(e=>{
+                if(e.children.length===0 && /^\s*ROGLEX\s*\/\s*$/i.test(e.textContent||'') && !e.dataset.rxLogo){
+                  e.dataset.rxLogo='1';e.innerHTML=mark+'<span class="rx-brand-word">ROGLEX<em>.</em></span>';
+                }
+              });
+            }
+            if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',brand);else brand();
+            new MutationObserver(brand).observe(document.body,{childList:true,subtree:true});
+            setTimeout(brand,500);setTimeout(brand,1500);
+          })();
+          </script>"""
+          if 'roglex-approved-logo-v1' not in s:
+              s=s.replace('</body>',js+'\n</body>',1)
+          p.write_text(s)
+          # Matching Android launcher artwork: charcoal field, silver geometric R, red accent.
+          def draw_logo(size):
+              im=Image.new('RGBA',(size,size),(23,25,29,255));d=ImageDraw.Draw(im)
+              pad=int(size*.13);d.rounded_rectangle((pad,pad,size-pad,size-pad),radius=int(size*.18),outline=(92,98,108,255),width=max(2,int(size*.018)))
+              pts=[(int(size*.28),int(size*.22)),(int(size*.57),int(size*.22)),(int(size*.76),int(size*.37)),(int(size*.76),int(size*.48)),(int(size*.64),int(size*.57)),(int(size*.78),int(size*.78)),(int(size*.60),int(size*.78)),(int(size*.46),int(size*.60)),(int(size*.41),int(size*.60)),(int(size*.41),int(size*.78)),(int(size*.28),int(size*.78))]
+              d.polygon(pts,fill=(205,210,217,255))
+              d.polygon([(int(size*.41),int(size*.34)),(int(size*.55),int(size*.34)),(int(size*.61),int(size*.40)),(int(size*.55),int(size*.46)),(int(size*.41),int(size*.46))],fill=(23,25,29,255))
+              d.polygon([(int(size*.20),int(size*.22)),(int(size*.48),int(size*.22)),(int(size*.37),int(size*.30)),(int(size*.20),int(size*.30))],fill=(227,41,48,255))
+              d.line((int(size*.59),int(size*.68),int(size*.78),int(size*.83)),fill=(227,41,48,255),width=max(3,int(size*.045)))
+              return im
+          res=Path('android/app/src/main/res')
+          for folder in res.glob('mipmap-*'):
+              if folder.is_dir():
+                  for name in ('ic_launcher.png','ic_launcher_round.png','ic_launcher_foreground.png'):
+                      target=folder/name
+                      if target.exists():
+                          size=Image.open(target).size
+                          draw_logo(max(size)).resize(size,Image.Resampling.LANCZOS).save(target)
+          for folder in res.glob('drawable*'):
+              if folder.is_dir():
+                  for name in ('splash.png','splashscreen.png'):
+                      target=folder/name
+                      if target.exists():
+                          im=Image.open(target).convert('RGBA')
+                          im.save(target)
+          print('Identidad visual ROGLEX aprobada integrada en web y recursos Android.')
+          PY
       - name: Sync web app
         run: npx cap sync android
       - name: Register official ROGLEX OAuth deep link
