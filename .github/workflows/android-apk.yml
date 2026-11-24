@@ -315,9 +315,9 @@ jobs:
           import re
           p=Path('android/app/src/main/AndroidManifest.xml')
           s=p.read_text()
-          activity=re.search(r'<activity\\b[^>]*android:name="[^"]*MainActivity"[^>]*>',s)
+          activity=re.search(r'<activity\b[^>]*android:name="[^"]*MainActivity"[^>]*>',s)
           if not activity:
-              activity=re.search(r'<activity\\b[^>]*android:name="[^"]*capacitor[^"]*"[^>]*>',s,re.I)
+              activity=re.search(r'<activity\b[^>]*android:name="[^"]*capacitor[^"]*"[^>]*>',s,re.I)
           if not activity:
               raise SystemExit('No se encontró MainActivity para registrar el retorno OAuth.')
           block='''<intent-filter>
@@ -328,7 +328,7 @@ jobs:
           </intent-filter>'''
           if 'android:host="login-callback"' not in s:
               pos=activity.end()
-              s=s[:pos]+'\\n            '+block+'\\n'+s[pos:]
+              s=s[:pos]+'\n            '+block+'\n'+s[pos:]
               p.write_text(s)
           print('Deep link oficial registrado.')
           PY
