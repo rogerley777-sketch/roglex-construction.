@@ -1,0 +1,13 @@
+{
+  "appId": "com.roglex.admin.official",
+  "appName": "ROGLEX Admin",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "url": "https://roglex-admin.vercel.app",
+    "cleartext": false,
+    "allowNavigation": [
+      "roglex-admin.vercel.app"
+    ]
+  }
+}
