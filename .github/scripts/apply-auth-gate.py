@@ -49,6 +49,29 @@ async function roglexVerifyMembership(){
  window.ROGLEX_AUTH_GATE_OPEN=true;window.ROGLEX_AUTH_GATE_MESSAGE='Acceso autorizado · '+(orgRows[0].name||'ROGLEX Construction')+' · '+membership.role;return true;
 }
 """
+
+# Mostrar tarifas y canales de pago en la pantalla de acceso, sin inventar datos bancarios.
+gate = gate.replace(
+    "window.ROGLEX_AUTH_GATE_OPEN=false;",
+    """window.ROGLEX_AUTH_GATE_OPEN=false;
+window.ROGLEX_PRICING_HTML = `<section style="margin:16px 0;padding:16px;border:1px solid #d6b65f;border-radius:14px;background:#fff;color:#172235;text-align:left">
+<h2 style="margin:0 0 6px;color:#10243b">Planes y membresías</h2>
+<p style="margin:0 0 12px;color:#526174;font-size:13px">Precios en soles peruanos · elige según el tamaño de tu empresa</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px">
+<div style="padding:12px;border:1px solid #dce3ea;border-radius:10px"><b>PYME</b><small style="display:block;color:#68778a">Hasta 3 usuarios</small><strong style="display:block;font-size:21px;color:#10243b">S/ 49</strong><small>mensual</small><div style="font-weight:700;margin-top:5px">S/ 490 / año</div></div>
+<div style="padding:12px;border:1px solid #d6b65f;border-radius:10px;background:#fffaf0"><b>EMPRESA</b><small style="display:block;color:#68778a">Hasta 10 usuarios</small><strong style="display:block;font-size:21px;color:#10243b">S/ 99</strong><small>mensual</small><div style="font-weight:700;margin-top:5px">S/ 990 / año</div></div>
+<div style="padding:12px;border:1px solid #dce3ea;border-radius:10px"><b>CORPORATIVO</b><small style="display:block;color:#68778a">Hasta 25 usuarios</small><strong style="display:block;font-size:21px;color:#10243b">S/ 179</strong><small>mensual</small><div style="font-weight:700;margin-top:5px">S/ 1,790 / año</div></div>
+</div>
+<div style="margin-top:13px;padding:12px;background:#f3f6f9;border-radius:10px"><b style="color:#10243b">¿Dónde pagar?</b><p style="margin:5px 0;color:#344256">ROGLEX contempla pago por <b>Yape</b> o <b>transferencia BCP</b>. Solicita al administrador los datos oficiales del titular y número de cuenta antes de transferir. No realices pagos a números no verificados.</p><p style="margin:0;color:#68778a;font-size:12px">Después del pago, conserva el comprobante y la constancia de operación para registrar tu solicitud de activación. La membresía se habilita tras la revisión del administrador.</p></div>
+</section>` ;""",
+    1
+)
+gate = gate.replace(
+    "${esc(window.ROGLEX_AUTH_GATE_MESSAGE)}</div>",
+    "${esc(window.ROGLEX_AUTH_GATE_MESSAGE)}</div>${window.ROGLEX_PRICING_HTML}",
+    1
+)
+
 needle='function render(){let v=document.getElementById("view");if(page==="integrations")'
 if needle not in s: raise SystemExit("render insertion point missing")
 s=s.replace(needle,gate+'\nfunction render(){let v=document.getElementById("view");if(!window.ROGLEX_AUTH_GATE_OPEN){roglexRenderAuthGate(v);return;}if(page==="integrations")',1)
