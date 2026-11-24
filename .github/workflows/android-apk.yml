@@ -121,8 +121,9 @@ jobs:
           (res/'values'/'roglex_brand.xml').write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="roglex_navy">#10243B</color></resources>\n')
           adaptive=res/'mipmap-anydpi-v26'
           adaptive.mkdir(parents=True,exist_ok=True)
-          xml='<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/roglex_navy"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>\n'
-          (adaptive/'ic_launcher.xml').write_text(xml)
+          xml="""<?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/roglex_launcher_bg"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>
+          """
           (adaptive/'ic_launcher_round.xml').write_text(xml)
           print('ROGLEX navy, white and gold official logo applied to web and Android icons.')
           PY
@@ -530,8 +531,9 @@ jobs:
               mark=src.resize((int(size*.62),int(size*.62)),Image.Resampling.LANCZOS)
               fg.alpha_composite(mark,((size-mark.width)//2,(size-mark.height)//2))
               fg.save(folder/'ic_launcher_foreground.png')
-          Path('android/app/src/main/res/values/roglex_launcher_bg.xml').write_text(
-              '<?xml version="1.0" encoding="utf-8"?>\\n<resources><color name="roglex_launcher_bg">#0C0C0C</color></resources>\\n')
+          Path('android/app/src/main/res/values/roglex_launcher_bg.xml').write_text("""<?xml version="1.0" encoding="utf-8"?>
+          <resources><color name="roglex_launcher_bg">#0C0C0C</color></resources>
+          """)
           adaptive=Path('android/app/src/main/res/mipmap-anydpi-v26')
           xml='<?xml version="1.0" encoding="utf-8"?>\\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/roglex_launcher_bg"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>\\n'
           (adaptive/'ic_launcher.xml').write_text(xml)
