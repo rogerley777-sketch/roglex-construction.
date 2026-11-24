@@ -324,8 +324,10 @@ jobs:
           js = """<script id="roglex-cloud-connectivity-v1">
           (function(){
             function paint(){
-              const root=document.getElementById('view')||document.body;
-              const nodes=[...root.querySelectorAll('*,body>*')].filter(e=>e.children.length===0&&/guardado local/i.test(e.textContent||''));
+              const root=document.body;
+              const nodes=[...root.querySelectorAll('*')].filter(e=>e.children.length===0&&/guardado local/i.test(e.textContent||''));
+              const brand=[...root.querySelectorAll('*')].filter(e=>e.children.length===0&&/^\\s*ROGLEX\\s*\\/\\s*$/i.test(e.textContent||''));
+              brand.forEach(e=>{if(!e.querySelector('.rx-brand-mark'))e.innerHTML='<span class="rx-brand-mark">R</span>ROGLEX /';});
               nodes.forEach(el=>{
                 let pill=el.closest('.rx-cloud-state')||el;
                 pill.classList.add('rx-cloud-state');
@@ -337,7 +339,7 @@ jobs:
             window.addEventListener('online',paint);
             window.addEventListener('offline',paint);
             if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',paint);else paint();
-            const target=document.getElementById('view');
+            const target=document.body;
             if(target)new MutationObserver(()=>paint()).observe(target,{childList:true,subtree:true});
             setTimeout(paint,700);setTimeout(paint,1800);
           })();
