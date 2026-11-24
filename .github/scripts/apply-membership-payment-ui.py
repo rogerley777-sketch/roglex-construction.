@@ -5,9 +5,9 @@ s = p.read_text()
 
 # Add explicit actions to the three published plans shown by the login/access gate.
 buttons = {
-    "S/ 490 / año</div></div>": "S/ 490 / año</div><button type=\\"button\\" data-rx-pay-plan=\\"pyme\\" style=\\"width:100%;margin-top:12px;background:#10243b;color:#fff;padding:11px;border:0;border-radius:9px;font-weight:800\\">Elegir PYME</button></div>",
-    "S/ 990 / año</div></div>": "S/ 990 / año</div><button type=\\"button\\" data-rx-pay-plan=\\"empresa\\" style=\\"width:100%;margin-top:12px;background:#10243b;color:#fff;padding:11px;border:0;border-radius:9px;font-weight:800\\">Elegir EMPRESA</button></div>",
-    "S/ 1,790 / año</div></div>": "S/ 1,790 / año</div><button type=\\"button\\" data-rx-pay-plan=\\"corporativo\\" style=\\"width:100%;margin-top:12px;background:#10243b;color:#fff;padding:11px;border:0;border-radius:9px;font-weight:800\\">Elegir CORPORATIVO</button></div>",
+    "S/ 490 / año</div></div>": "S/ 490 / año</div><button type=\"button\" data-rx-pay-plan=\"pyme\" style=\"width:100%;margin-top:12px;background:#10243b;color:#fff;padding:11px;border:0;border-radius:9px;font-weight:800\">Elegir PYME</button></div>",
+    "S/ 990 / año</div></div>": "S/ 990 / año</div><button type=\"button\" data-rx-pay-plan=\"empresa\" style=\"width:100%;margin-top:12px;background:#10243b;color:#fff;padding:11px;border:0;border-radius:9px;font-weight:800\">Elegir EMPRESA</button></div>",
+    "S/ 1,790 / año</div></div>": "S/ 1,790 / año</div><button type=\"button\" data-rx-pay-plan=\"corporativo\" style=\"width:100%;margin-top:12px;background:#10243b;color:#fff;padding:11px;border:0;border-radius:9px;font-weight:800\">Elegir CORPORATIVO</button></div>",
 }
 for old, new in buttons.items():
     if old not in s:
