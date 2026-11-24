@@ -118,10 +118,10 @@ jobs:
                       base.alpha_composite(fg.resize(size,Image.Resampling.LANCZOS))
                       base.convert('RGB').save(target)
           (res/'values').mkdir(parents=True,exist_ok=True)
-          (res/'values'/'roglex_brand.xml').write_text('<?xml version="1.0" encoding="utf-8"?>\\n<resources><color name="roglex_navy">#10243B</color></resources>\\n')
+          (res/'values'/'roglex_brand.xml').write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="roglex_navy">#10243B</color></resources>\n')
           adaptive=res/'mipmap-anydpi-v26'
           adaptive.mkdir(parents=True,exist_ok=True)
-          xml='<?xml version="1.0" encoding="utf-8"?>\\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/roglex_navy"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>\\n'
+          xml='<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/roglex_navy"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>\n'
           (adaptive/'ic_launcher.xml').write_text(xml)
           (adaptive/'ic_launcher_round.xml').write_text(xml)
           print('ROGLEX navy, white and gold official logo applied to web and Android icons.')
