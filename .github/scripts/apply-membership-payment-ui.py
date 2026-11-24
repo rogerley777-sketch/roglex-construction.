@@ -26,11 +26,7 @@ payment_ui = r"""
 #rx-pay-modal .rx-pay-submit{flex:1;background:#10243b;color:#fff}
 #rx-pay-modal .rx-pay-cancel{background:#e8edf2;color:#10243b}
 #rx-pay-modal .rx-pay-status{padding:10px;border-radius:8px;background:#f1f5f9;color:#26394d;margin-top:12px;white-space:pre-wrap}
-#rx-plan-access{position:fixed;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:2147482000;font-family:Arial,sans-serif}
-#rx-plan-access-toggle{background:#10243b;color:#fff;border:2px solid #e8ad27;border-radius:999px;padding:13px 18px;font-weight:800;box-shadow:0 5px 22px #0004}
-#rx-plan-access-options{display:none;position:absolute;right:0;bottom:58px;width:min(280px,calc(100vw - 28px));padding:12px;background:#fff;border:1px solid #d6b65f;border-radius:14px;box-shadow:0 10px 35px #0004}
-#rx-plan-access-options button{display:block;width:100%;margin:7px 0;padding:12px;background:#10243b;color:#fff;border:0;border-radius:9px;font-weight:800;text-align:left}
-#rx-plan-access-options small{display:block;color:#dce5ef;font-weight:400;margin-top:3px}
+/* No se crea un acceso flotante de membresías dentro de los módulos de trabajo. */
 </style>
 <script id="roglex-membership-payment-ui">
 (function(){
@@ -88,21 +84,8 @@ payment_ui = r"""
   document.addEventListener('click',e=>{
     const btn=e.target.closest('[data-rx-pay-plan]');if(!btn)return;
     e.preventDefault();e.stopPropagation();open(btn.getAttribute('data-rx-pay-plan'));
-    const options=$('rx-plan-access-options');if(options)options.style.display='none';
   },true);
-  // Acceso permanente a planes: también debe estar disponible dentro de la aplicación.
-  function ensurePlanAccess(){
-    if($('rx-plan-access'))return;
-    const root=document.createElement('aside');root.id='rx-plan-access';
-    root.innerHTML='<div id="rx-plan-access-options" aria-label="Elegir plan"><button type="button" data-rx-pay-plan="pyme">PYME · S/ 49 al mes<small>Hasta 3 usuarios · S/ 490 al año</small></button><button type="button" data-rx-pay-plan="empresa">EMPRESA · S/ 99 al mes<small>Hasta 10 usuarios · S/ 990 al año</small></button><button type="button" data-rx-pay-plan="corporativo">CORPORATIVO · S/ 179 al mes<small>Hasta 25 usuarios · S/ 1,790 al año</small></button></div><button id="rx-plan-access-toggle" type="button" aria-expanded="false">Planes y pagos</button>';
-    document.body.appendChild(root);
-    $('rx-plan-access-toggle').addEventListener('click',()=>{
-      const panel=$('rx-plan-access-options'),show=panel.style.display!=='block';
-      panel.style.display=show?'block':'none';
-      $('rx-plan-access-toggle').setAttribute('aria-expanded',String(show));
-    });
-  }
-  ensurePlanAccess();
+  // Los planes y pagos se solicitan desde la pantalla de acceso, nunca desde un botón flotante global.
 })();
 </script>
 """
