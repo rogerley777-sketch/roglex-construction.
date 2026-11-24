@@ -426,6 +426,60 @@ jobs:
           src.resize((192,192),Image.Resampling.LANCZOS).save('www/favicon.png')
           print('All PWA icons now use the approved ROGLEX artwork.')
           PY
+      - name: Unify ROGLEX interior module colors only — preserve official logo and data
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('www/index.html')
+          s=p.read_text()
+          css = """<style id="roglex-interior-graphite-red-silver-v1">
+          :root{
+            --rx-red:#d71920!important;
+            --rx-red-dark:#a90f18!important;
+            --rx-graphite:#202328!important;
+            --rx-steel:#c7cbd1!important;
+            --rx-silver:#c7cbd1!important;
+            --rx-stone:#f1f2f4!important;
+            --rx-line:#d8dbe0!important;
+          }
+          html,body{background:#f1f2f4!important;color:#202328!important}\n          body{--rx-red:#d71920;--rx-graphite:#202328;--rx-silver:#c7cbd1}
+          body h1,body h2,body h3,body h4{color:#202328!important}
+          body [class*="eyebrow"],body [class*="section-label"],body [class*="subtitle"]{color:#a90f18!important}
+          body .card,body .panel,body [class*="card"],body [class*="module"],body [class*="tile"],body [class*="stat"],body [class*="metric"],body [class*="kpi"]{
+            background:linear-gradient(145deg,#fff,#f1f2f4)!important;
+            color:#202328!important;border:1px solid #c7cbd1!important;
+            box-shadow:0 4px 14px #20232812!important;
+          }
+          body button.primary,body .btn-primary,body button[style*="e8ad"],body button[style*="f4bd"],body .btn.primary{
+            background:linear-gradient(110deg,#d71920,#a90f18)!important;
+            border:1px solid #a90f18!important;color:#fff!important;
+          }
+          body button:not(.primary):not(.btn-primary),body .btn:not(.primary):not(.btn-primary){
+            border-color:#c7cbd1!important;color:#202328!important;
+          }
+          body input,body select,body textarea{
+            background:#fff!important;color:#202328!important;border:1px solid #c7cbd1!important;
+          }
+          body table th{background:#202328!important;color:#fff!important}
+          body table td{background:#fff!important;color:#202328!important;border-color:#d8dbe0!important}
+          body [style*="#25b982"],body [style*="#2b9"],body [style*="rgb(37, 185, 130)"]{
+            color:#a90f18!important;border-color:#c7cbd1!important;
+          }
+          body .rx-cloud-state{background:#202328!important;color:#f1f2f4!important;border-color:#c7cbd1!important}
+          /* Do not style, redraw, resize, recolor or replace the approved logo. */
+          .rx-brand-mark,.rx-brand-mark img,.rx-brand-mark svg,.rx-brand-word{ }
+          @media(max-width:700px){
+            body{box-sizing:border-box!important;max-width:100%!important}
+            #view input,#view select,#view textarea{max-width:100%!important;box-sizing:border-box!important}
+          }
+          </style>"""
+          if 'roglex-interior-graphite-red-silver-v1' not in s:
+              if '</head>' not in s:
+                  raise SystemExit('No se encontró </head>; no se insertó el tema.')
+              s=s.replace('</head>',css+'\n</head>',1)
+          p.write_text(s)
+          print('Tema interior grafito-rojo-plata agregado. Logo, imágenes, datos y funciones sin modificar.')
+          PY
       - name: Sync web app
         run: npx cap sync android
       - name: Register official ROGLEX OAuth deep link
@@ -534,60 +588,6 @@ jobs:
                           item.text='@color/roglex_splash_bg'
               t.write(p,encoding='utf-8',xml_declaration=True)
           print('Android splash background set to graphite #0C0C0C; logo artwork unchanged.')
-          PY
-      - name: Unify ROGLEX interior module colors only — preserve official logo and data
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p=Path('www/index.html')
-          s=p.read_text()
-          css = """<style id="roglex-interior-graphite-red-silver-v1">
-          :root{
-            --rx-red:#d71920!important;
-            --rx-red-dark:#a90f18!important;
-            --rx-graphite:#202328!important;
-            --rx-steel:#c7cbd1!important;
-            --rx-silver:#c7cbd1!important;
-            --rx-stone:#f1f2f4!important;
-            --rx-line:#d8dbe0!important;
-          }
-          html,body,#view{background:#f1f2f4!important;color:#202328!important}
-          #view h1,#view h2,#view h3,#view h4{color:#202328!important}
-          #view [class*="eyebrow"],#view [class*="section-label"],#view [class*="subtitle"]{color:#a90f18!important}
-          #view .card,#view .panel,#view [class*="card"],#view [class*="module"],#view [class*="tile"],#view [class*="stat"],#view [class*="metric"],#view [class*="kpi"]{
-            background:linear-gradient(145deg,#fff,#f1f2f4)!important;
-            color:#202328!important;border:1px solid #c7cbd1!important;
-            box-shadow:0 4px 14px #20232812!important;
-          }
-          #view button.primary,#view .btn-primary,#view button[style*="e8ad"],#view button[style*="f4bd"],#view .btn.primary{
-            background:linear-gradient(110deg,#d71920,#a90f18)!important;
-            border:1px solid #a90f18!important;color:#fff!important;
-          }
-          #view button:not(.primary):not(.btn-primary),#view .btn:not(.primary):not(.btn-primary){
-            border-color:#c7cbd1!important;color:#202328!important;
-          }
-          #view input,#view select,#view textarea{
-            background:#fff!important;color:#202328!important;border:1px solid #c7cbd1!important;
-          }
-          #view table th{background:#202328!important;color:#fff!important}
-          #view table td{background:#fff!important;color:#202328!important;border-color:#d8dbe0!important}
-          #view [style*="#25b982"],#view [style*="#2b9"],#view [style*="rgb(37, 185, 130)"]{
-            color:#a90f18!important;border-color:#c7cbd1!important;
-          }
-          #view .rx-cloud-state{background:#202328!important;color:#f1f2f4!important;border-color:#c7cbd1!important}
-          /* Do not style, redraw, resize, recolor or replace the approved logo. */
-          .rx-brand-mark,.rx-brand-mark img,.rx-brand-mark svg,.rx-brand-word{ }
-          @media(max-width:700px){
-            #view{box-sizing:border-box!important;max-width:100%!important}
-            #view input,#view select,#view textarea{max-width:100%!important;box-sizing:border-box!important}
-          }
-          </style>"""
-          if 'roglex-interior-graphite-red-silver-v1' not in s:
-              if '</head>' not in s:
-                  raise SystemExit('No se encontró </head>; no se insertó el tema.')
-              s=s.replace('</head>',css+'\\n</head>',1)
-          p.write_text(s)
-          print('Tema interior grafito-rojo-plata agregado. Logo, imágenes, datos y funciones sin modificar.')
           PY
       - name: Build debug APK
         working-directory: android
