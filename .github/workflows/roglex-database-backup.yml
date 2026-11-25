@@ -16,36 +16,40 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: Validar secreto de conexión
+      - name: Preparar conexión PostgreSQL de Supabase
         shell: bash
         env:
-          DATABASE_URL: ${{ secrets.ROGLEX_DATABASE_URL }}
+          ROGLEX_CONNECTION: ${{ secrets.ROGLEX_DATABASE_URL }}
         run: |
           python3 - <<'PY'
           import os, sys
-          from urllib.parse import urlparse
-          raw = os.environ.get("DATABASE_URL", "").strip()
+          from urllib.parse import urlparse, quote
+          raw = os.environ.get("ROGLEX_CONNECTION", "").strip()
           if not raw:
               sys.exit("Falta el secreto ROGLEX_DATABASE_URL.")
-          try:
-              p = urlparse(raw)
-              port = p.port
-          except Exception:
-              sys.exit("La URI no se puede interpretar. Debe ser la cadena PostgreSQL completa de Supabase.")
-          missing = []
-          if p.scheme not in ("postgres", "postgresql"): missing.append("esquema postgres:// o postgresql://")
-          if not p.hostname: missing.append("host")
-          if not p.username: missing.append("usuario")
-          if not p.password: missing.append("contraseña")
-          if not p.path or p.path == "/": missing.append("base de datos")
-          if missing:
-              sys.exit("La URI está incompleta: falta " + ", ".join(missing) + ". No se mostrará el secreto.")
-          print("URI PostgreSQL reconocida.")
+          if raw.startswith(("postgres://", "postgresql://")):
+              url = raw
+              p = urlparse(url)
+              try:
+                  valid = p.hostname and p.username and p.password and p.path.strip("/")
+                  _ = p.port
+              except ValueError:
+                  valid = False
+              if not valid:
+                  sys.exit("El secreto parece una URI PostgreSQL incompleta. No se mostrará su contenido.")
+          else:
+              # Compatibilidad: el secreto puede contener solo la contraseña de la BD.
+              password = raw
+              url = "postgresql://postgres.bmrtcrvxaevwjdaoplnv:" + quote(password, safe="") + "@aws-0-sa-east-1.pooler.supabase.com:5432/postgres"
+              print("Secreto recibido como contraseña; se construyó la URI con el pooler de sesión de Supabase.")
+          p = urlparse(url)
           print("Host:", p.hostname)
-          print("Puerto:", port or 5432)
+          print("Puerto:", p.port or 5432)
           print("Base:", p.path.lstrip("/").split("?")[0])
           print("Usuario:", p.username)
           print("Contraseña: [OCULTA]")
+          with open(os.environ["GITHUB_ENV"], "a") as f:
+              f.write("DATABASE_URL=" + url + "\\n")
           PY
 
       - name: Instalar cliente PostgreSQL
