@@ -38,6 +38,8 @@ jobs:
       - name: Create Android project if missing
         run: |
           if [ ! -d android ]; then npx cap add android; fi
+      - name: Add and verify Android GPS permissions
+        run: python3 .github/scripts/ensure-android-location-permissions.py
       - name: Create ROGLEX native icon and splash assets
         run: |
           python3 -m pip install --user pillow
