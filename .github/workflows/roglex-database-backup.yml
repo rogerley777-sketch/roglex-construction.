@@ -25,6 +25,17 @@ jobs:
             echo "::error::Falta configurar el secreto ROGLEX_DATABASE_URL en GitHub."
             exit 1
           fi
+          case "$DATABASE_URL" in
+            postgres://*|postgresql://*) ;;
+            *)
+              echo "::error::ROGLEX_DATABASE_URL no es una URI PostgreSQL completa. Debe comenzar con postgres:// o postgresql:// y contener host, puerto, base de datos, usuario y contraseña. No se imprimirá el secreto."
+              exit 1
+              ;;
+          esac
+          if ! printf '%s' "$DATABASE_URL" | grep -Eq '^postgres(ql)?://[^/@:]+(:[^@]*)?@[^/:]+:[0-9]+/[^?]+'; then
+            echo "::error::La URI PostgreSQL no tiene el formato esperado (usuario@host:puerto/base). Revisa la URI Session Pooler de Supabase. El secreto no se imprimirá."
+            exit 1
+          fi
 
       - name: Instalar cliente PostgreSQL
         run: |
