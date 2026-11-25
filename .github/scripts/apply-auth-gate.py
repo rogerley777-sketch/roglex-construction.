@@ -97,28 +97,6 @@ s=s.replace('com.roglexconstruction.app.test5://login-callback','com.roglexconst
 if 'roglex-google-oauth-v2' not in s:
     s=s.replace('</head>',"<script id=\"roglex-google-oauth-v2\">\n(function(){\n const REDIRECT='com.roglexconstruction.app.official://login-callback';\n let listenerReady=false;\n async function onCallback(url){\n   if(!url || !url.startsWith(REDIRECT)) return;\n   try{\n     const u=new URL(url), params=new URLSearchParams(u.hash.replace(/^#/,''));\n     const err=params.get('error_description')||params.get('error');\n     if(err) throw Error(err);\n     const access=params.get('access_token'),refresh=params.get('refresh_token');\n     if(!access||!refresh) throw Error('Google no devolvió una sesión completa de Supabase.');\n     const cfg=sbCfg();\n     const response=await fetch(cfg.url+'/auth/v1/user',{headers:{apikey:cfg.key,Authorization:'Bearer '+access}});\n     const user=await response.json();\n     if(!response.ok||!user?.id) throw Error(user.message||'No se pudo validar la cuenta de Google.');\n     const expires=Number(params.get('expires_in')||3600);\n     sbStoreSession({access_token:access,refresh_token:refresh,token_type:params.get('token_type')||'bearer',expires_in:expires,expires_at:Math.floor(Date.now()/1000)+expires,user});\n     if(window.Capacitor?.Plugins?.Browser?.close) await window.Capacitor.Plugins.Browser.close();\n     window.ROGLEX_AUTH_GATE_MESSAGE='Google conectado. Verificando autorización de empresa…';\n     await roglexVerifyMembership();\n     render();\n   }catch(e){\n     window.ROGLEX_AUTH_GATE_OPEN=false;\n     window.ROGLEX_AUTH_GATE_MESSAGE=e.message||'No se pudo completar el acceso con Google.';\n     try{if(window.Capacitor?.Plugins?.Browser?.close)await window.Capacitor.Plugins.Browser.close()}catch(_){}\n     render();\n   }\n }\n async function setup(){\n   if(listenerReady)return; listenerReady=true;\n   const App=window.Capacitor?.Plugins?.App;\n   if(App?.addListener){\n     await App.addListener('appUrlOpen', event=>onCallback(event.url));\n     try{const launch=await App.getLaunchUrl();if(launch?.url)await onCallback(launch.url)}catch(_){}\n   }\n }\n window.roglexGoogleLogin=async function(){\n   try{\n     sbSaveConfig();\n     if(!window.Capacitor?.Plugins?.Browser?.open) throw Error('No está instalado el módulo Android Browser.');\n     await setup();\n     const cfg=sbCfg();\n     const url=cfg.url+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(REDIRECT)+'&response_type=token';\n     await window.Capacitor.Plugins.Browser.open({url,presentationStyle:'fullscreen'});\n   }catch(e){window.ROGLEX_AUTH_GATE_MESSAGE=e.message;render();toast(e.message)}\n };\n document.addEventListener('DOMContentLoaded',setup);\n setup();\n})();\n</script>"+'\n</head>',1)
 
-
-# V160 — sincronización bidireccional visible del parte diario.
-# La acción manual también consulta la nube cuando la cola local está vacía.
-sync_old = "if(!q.length){if(manual)toast('No hay partes pendientes de sincronizar.');cloudProductionQueueStatus();return}"
-sync_new = "if(!q.length){if(!navigator.onLine){if(manual)toast('Sin internet. Se conserva la copia local.');cloudProductionQueueStatus();return}if(!sbSession()?.access_token||!sbOrg()){if(manual)toast('Inicia sesión y vincula la empresa para consultar la nube.');return}try{const cloudCount=await cloudProductionLoadRows();cloudProductionQueueStatus();if(manual)toast('Nube consultada correctamente · '+Number(cloudCount||0)+' partes compartidos · 0 pendientes locales.')}catch(e){if(manual)toast('No se pudo consultar la nube: '+e.message)}return}"
-if sync_old not in s:
-    raise SystemExit("No coincide la condición de cola vacía; no se modificó el módulo.")
-s=s.replace(sync_old,sync_new,1)
-
-# Guardar caché local de lectura de la nube y utilizarla sin conexión.
-load_old = "try{const org=encodeURIComponent(sbOrg()),project=encodeURIComponent(sel.value);const rows=await sbFetch(\`/rest/v1/roglex_production_records?select=id,payload,created_at&organization_id=eq.\${org}&project_id=eq.\${project}&order=created_at.desc\`);"
-load_new = "const orgId=sbOrg(),projectId=String(sel.value),cacheKey='roglex_cloud_prod_cache_v1_'+orgId+'_'+projectId;let rows=[];try{const org=encodeURIComponent(orgId),project=encodeURIComponent(projectId);rows=await sbFetch(\`/rest/v1/roglex_production_records?select=id,payload,created_at&organization_id=eq.\${org}&project_id=eq.\${project}&order=created_at.desc\`);localStorage.setItem(cacheKey,JSON.stringify(rows));}catch(fetchError){try{rows=JSON.parse(localStorage.getItem(cacheKey)||'[]');if(!Array.isArray(rows)||!rows.length)throw fetchError;}catch(_){throw fetchError;}}"
-if load_old not in s:
-    raise SystemExit("No coincide la consulta actual de partes; no se modificó el módulo.")
-s=s.replace(load_old,load_new,1)
-# Return the number of rows so the sync button can report what it actually refreshed.
-return_old = "}).join('')||'<tr><td colspan=\"7\">Todavía no hay partes diarios para esta obra.</td></tr>'}</tbody></table></div>\`;"
-return_new = "}).join('')||'<tr><td colspan=\"7\">Todavía no hay partes diarios para esta obra.</td></tr>'}</tbody></table></div>\`;return rows.length;"
-if return_old not in s:
-    raise SystemExit("No se encontró el cierre de tabla esperado; no se modificó.")
-s=s.replace(return_old,return_new,1)
-
 p.write_text(s)
 sw=Path("www/sw.js")
 if sw.exists(): sw.write_text(sw.read_text().replace("roglex-construction-v1773","roglex-construction-v1773-auth1"))
