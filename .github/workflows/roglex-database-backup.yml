@@ -42,6 +42,27 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes postgresql-client
 
+      - name: Diagnosticar destino sin revelar credenciales
+        shell: bash
+        env:
+          DATABASE_URL: ${{ secrets.ROGLEX_DATABASE_URL }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from urllib.parse import urlparse
+          raw = os.environ.get("DATABASE_URL", "")
+          parsed = urlparse(raw)
+          if parsed.scheme not in ("postgres", "postgresql") or not parsed.hostname:
+              raise SystemExit("URI inválida: falta el esquema PostgreSQL o el host.")
+          if not parsed.path or parsed.path == "/":
+              raise SystemExit("URI inválida: falta el nombre de la base de datos.")
+          print("Destino PostgreSQL:", parsed.hostname)
+          print("Puerto:", parsed.port or 5432)
+          print("Base de datos:", parsed.path.lstrip("/").split("?")[0])
+          print("Usuario:", parsed.username or "(no indicado)")
+          print("Contraseña: [OCULTA]")
+          PY
+
       - name: Exportar base completa
         shell: bash
         env:
