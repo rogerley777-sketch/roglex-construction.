@@ -25,12 +25,16 @@ jobs:
           echo "Base restaurada desde WEB_SOURCE; portada exacta extraída sin modificar index.html."
       - name: Verify and repair material, CSV and GPS module actions
         run: python3 .github/scripts/apply-module-controls.py
+      - name: Integrate native GPS permissions and field-point cloud sync
+        run: python3 .github/scripts/apply-native-geolocation-sync.py
       - name: Require authenticated ROGLEX account and company membership
         run: python3 .github/scripts/apply-auth-gate.py
       - name: Integrate membership plan selection, proof upload and payment request
         run: python3 .github/scripts/apply-membership-payment-ui.py
       - name: Install dependencies
         run: npm install
+      - name: Install Capacitor 7 native geolocation plugin
+        run: npm install @capacitor/geolocation@^7
       - name: Create Android project if missing
         run: |
           if [ ! -d android ]; then npx cap add android; fi
