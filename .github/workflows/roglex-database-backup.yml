@@ -1,0 +1,72 @@
+name: ROGLEX - Respaldo independiente de Supabase
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: roglex-database-backup
+  cancel-in-progress: false
+
+jobs:
+  database-backup:
+    name: Exportar y verificar PostgreSQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Validar secreto de conexión
+        shell: bash
+        env:
+          DATABASE_URL: ${{ secrets.ROGLEX_DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::Falta configurar el secreto ROGLEX_DATABASE_URL en GitHub."
+            exit 1
+          fi
+
+      - name: Instalar cliente PostgreSQL
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Exportar base completa
+        shell: bash
+        env:
+          DATABASE_URL: ${{ secrets.ROGLEX_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          mkdir -p backup
+          pg_dump "$DATABASE_URL" \
+            --format=custom \
+            --no-owner \
+            --no-acl \
+            --verbose \
+            --file=backup/roglex-postgres.dump
+          test -s backup/roglex-postgres.dump
+
+      - name: Verificar estructura del respaldo
+        run: |
+          set -euo pipefail
+          pg_restore --list backup/roglex-postgres.dump > backup/restore-list.txt
+          test -s backup/restore-list.txt
+          sha256sum backup/roglex-postgres.dump > backup/SHA256SUMS
+          {
+            echo "Repository: ${GITHUB_REPOSITORY}"
+            echo "Commit: ${GITHUB_SHA}"
+            echo "Created UTC: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "Database project: bmrtcrvxaevwjdaoplnv"
+            echo "Format: PostgreSQL custom archive"
+            echo "Validation: pg_restore --list passed"
+          } > backup/manifest.txt
+          cat backup/manifest.txt
+          cat backup/SHA256SUMS
+
+      - name: Guardar artefacto por 90 días
+        uses: actions/upload-artifact@v4
+        with:
+          name: ROGLEX-SUPABASE-DATABASE-BACKUP
+          path: backup/
+          if-no-files-found: error
+          retention-days: 90
