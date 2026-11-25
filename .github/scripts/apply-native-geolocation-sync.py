@@ -6,16 +6,16 @@ s = p.read_text()
 
 def replace_function(name, replacement):
     global s
-    pattern = rf"function {re.escape(name)}\\([^\\n]*?\\n(?=function |async function |$)"
+    pattern = rf"function {re.escape(name)}\([^\n]*?\n(?=function |async function |$)"
     m = re.search(pattern, s)
     if not m:
         # Functions in this app are usually one-line declarations.
-        pattern = rf"(?:async )?function {re.escape(name)}\\([^\\n]*\\n?"
+        pattern = rf"(?:async )?function {re.escape(name)}\([^\n]*\n?"
         m = re.search(pattern, s)
         if not m:
             raise SystemExit(f"No se encontró la función {name}; no se continuará.")
-        end = s.find("\\nfunction ", m.end())
-        end_async = s.find("\\nasync function ", m.end())
+        end = s.find("\nfunction ", m.end())
+        end_async = s.find("\nasync function ", m.end())
         ends = [x for x in (end, end_async) if x >= 0]
         end = min(ends) if ends else len(s)
         s = s[:m.start()] + replacement + s[end:]
@@ -40,7 +40,7 @@ geo = """async function requestGeoPosition(){
 }
 """
 # Replace only the original one-line requestGeoPosition declaration.
-m=re.search(r"function requestGeoPosition\\(\\)\\{.*?\\n(?=async function geoCapture)",s,re.S)
+m=re.search(r"function requestGeoPosition\(\)\{.*?\n(?=async function geoCapture)",s,re.S)
 if not m:
     raise SystemExit("No se encontró requestGeoPosition antes de geoCapture; no se modificó.")
 s=s[:m.start()]+geo+s[m.end():]
@@ -67,7 +67,7 @@ new_capture = """async function geoCapture(){
  }finally{if(btn){btn.disabled=false;if(btn.textContent!=="GPS capturado")btn.textContent="⌖ Capturar mi ubicación"}}
 }
 """
-m=re.search(r"async function geoCapture\\(\\)\\{.*?\\n(?=function geoRecordForm)",s,re.S)
+m=re.search(r"async function geoCapture\(\)\{.*?\n(?=function geoRecordForm)",s,re.S)
 if not m: raise SystemExit("No se encontró geoCapture; no se modificó.")
 s=s[:m.start()]+new_capture+s[m.end():]
 
