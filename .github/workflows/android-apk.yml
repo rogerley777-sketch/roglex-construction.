@@ -23,6 +23,8 @@ jobs:
           unzip -p ROGLEX_V1773_PORTADA_PRO.zip www/roglex-cover.jpg > www/roglex-cover.jpg
           test -s www/roglex-cover.jpg
           echo "Base restaurada desde WEB_SOURCE; portada exacta extraída sin modificar index.html."
+      - name: Verify and repair material, CSV and GPS module actions
+        run: python3 .github/scripts/apply-module-controls.py
       - name: Require authenticated ROGLEX account and company membership
         run: python3 .github/scripts/apply-auth-gate.py
       - name: Integrate membership plan selection, proof upload and payment request
