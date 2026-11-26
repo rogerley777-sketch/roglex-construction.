@@ -16,38 +16,38 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: Preparar conexión PostgreSQL de Supabase
+      - name: Preparar conexión PostgreSQL de Supabase (IPv4 / Session Pooler)
         shell: bash
         env:
-          ROGLEX_CONNECTION: ${{ secrets.ROGLEX_DATABASE_URL }}
+          ROGLEX_CONNECTION: \${{ secrets.ROGLEX_DATABASE_URL }}
         run: |
           python3 - <<'PY'
           import os, sys
-          from urllib.parse import urlparse, quote
-          raw = os.environ.get("ROGLEX_CONNECTION", "").strip()
+          from urllib.parse import urlparse, quote, unquote
+          raw = os.environ.get("ROGLEX_CONNECTION", "")
           if not raw:
-              sys.exit("Falta ROGLEX_DATABASE_URL. Debe contener la contraseña PostgreSQL o una URI PostgreSQL completa.")
+              sys.exit("Falta el secreto ROGLEX_DATABASE_URL.")
           if raw.startswith(("postgres://", "postgresql://")):
-              url = raw
-              p = urlparse(url)
-              try:
-                  valid = p.hostname and p.username and p.password and p.path.strip("/")
-                  _ = p.port
-              except ValueError:
-                  valid = False
-              if not valid:
-                  sys.exit("La URI PostgreSQL está incompleta. El secreto no se mostrará.")
+              p = urlparse(raw)
+              password = p.password
+              if not password:
+                  sys.exit("La URI guardada no contiene contraseña. Secreto no mostrado.")
+              password = unquote(password)
           else:
-              # El proyecto fue verificado en Supabase: host directo y puerto PostgreSQL.
-              password = quote(raw, safe="")
-              url = "postgresql://postgres:" + password + "@db.bmrtcrvxaevwjdaoplnv.supabase.co:5432/postgres?sslmode=require"
-              print("Secreto tratado como contraseña PostgreSQL; URI construida con el host verificado del proyecto.")
+              password = raw
+          # GitHub Actions utiliza IPv4; el endpoint directo de Supabase puede ser IPv6.
+          # Session Pooler (Supavisor) es compatible con IPv4 y pg_dump.
+          url = (
+              "postgresql://postgres.bmrtcrvxaevwjdaoplnv:"
+              + quote(password, safe="")
+              + "@aws-0-sa-east-1.pooler.supabase.com:5432/postgres?sslmode=require"
+          )
           p = urlparse(url)
+          print("Método: Supavisor Session Pooler (IPv4)")
           print("Host:", p.hostname)
-          print("Puerto:", p.port or 5432)
-          print("Base:", p.path.lstrip("/").split("?")[0])
+          print("Puerto:", p.port)
+          print("Base:", p.path.lstrip("/"))
           print("Usuario:", p.username)
-          print("SSL:", "require" if "sslmode=require" in (p.query or "") else "según URI")
           print("Contraseña: [OCULTA]")
           with open(os.environ["GITHUB_ENV"], "a") as f:
               f.write("DATABASE_URL=" + url + "\n")
