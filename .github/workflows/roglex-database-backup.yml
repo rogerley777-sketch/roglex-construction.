@@ -26,7 +26,7 @@ jobs:
           from urllib.parse import urlparse, quote
           raw = os.environ.get("ROGLEX_CONNECTION", "").strip()
           if not raw:
-              sys.exit("Falta el secreto ROGLEX_DATABASE_URL.")
+              sys.exit("Falta ROGLEX_DATABASE_URL. Debe contener la contraseña PostgreSQL o una URI PostgreSQL completa.")
           if raw.startswith(("postgres://", "postgresql://")):
               url = raw
               p = urlparse(url)
@@ -36,20 +36,21 @@ jobs:
               except ValueError:
                   valid = False
               if not valid:
-                  sys.exit("El secreto parece una URI PostgreSQL incompleta. No se mostrará su contenido.")
+                  sys.exit("La URI PostgreSQL está incompleta. El secreto no se mostrará.")
           else:
-              # Compatibilidad: el secreto puede contener solo la contraseña de la BD.
-              password = raw
-              url = "postgresql://postgres.bmrtcrvxaevwjdaoplnv:" + quote(password, safe="") + "@aws-0-sa-east-1.pooler.supabase.com:5432/postgres"
-              print("Secreto recibido como contraseña; se construyó la URI con el pooler de sesión de Supabase.")
+              # El proyecto fue verificado en Supabase: host directo y puerto PostgreSQL.
+              password = quote(raw, safe="")
+              url = "postgresql://postgres:" + password + "@db.bmrtcrvxaevwjdaoplnv.supabase.co:5432/postgres?sslmode=require"
+              print("Secreto tratado como contraseña PostgreSQL; URI construida con el host verificado del proyecto.")
           p = urlparse(url)
           print("Host:", p.hostname)
           print("Puerto:", p.port or 5432)
           print("Base:", p.path.lstrip("/").split("?")[0])
           print("Usuario:", p.username)
+          print("SSL:", "require" if "sslmode=require" in (p.query or "") else "según URI")
           print("Contraseña: [OCULTA]")
           with open(os.environ["GITHUB_ENV"], "a") as f:
-              f.write("DATABASE_URL=" + url + "\n")
+              f.write("DATABASE_URL=" + url + "\\n")
           PY
 
       - name: Instalar cliente PostgreSQL
@@ -57,24 +58,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes postgresql-client
 
-      - name: Diagnosticar destino sin revelar credenciales
+      - name: Probar conexión sin revelar credenciales
         shell: bash
         run: |
-          python3 - <<'PY'
-          import os
-          from urllib.parse import urlparse
-          raw = os.environ.get("DATABASE_URL", "")
-          parsed = urlparse(raw)
-          if parsed.scheme not in ("postgres", "postgresql") or not parsed.hostname:
-              raise SystemExit("URI inválida: falta el esquema PostgreSQL o el host.")
-          if not parsed.path or parsed.path == "/":
-              raise SystemExit("URI inválida: falta el nombre de la base de datos.")
-          print("Destino PostgreSQL:", parsed.hostname)
-          print("Puerto:", parsed.port or 5432)
-          print("Base de datos:", parsed.path.lstrip("/").split("?")[0])
-          print("Usuario:", parsed.username or "(no indicado)")
-          print("Contraseña: [OCULTA]")
-          PY
+          set -euo pipefail
+          pg_isready --dbname="$DATABASE_URL"
+          psql "$DATABASE_URL" --no-psqlrc --tuples-only --command="select current_database(), current_user, version();" | head -c 500
 
       - name: Exportar base completa
         shell: bash
@@ -90,6 +79,7 @@ jobs:
           test -s backup/roglex-postgres.dump
 
       - name: Verificar estructura del respaldo
+        shell: bash
         run: |
           set -euo pipefail
           pg_restore --list backup/roglex-postgres.dump > backup/restore-list.txt
