@@ -50,7 +50,7 @@ jobs:
           print("SSL:", "require" if "sslmode=require" in (p.query or "") else "según URI")
           print("Contraseña: [OCULTA]")
           with open(os.environ["GITHUB_ENV"], "a") as f:
-              f.write("DATABASE_URL=" + url + "\\n")
+              f.write("DATABASE_URL=" + url + "\n")
           PY
 
       - name: Instalar cliente PostgreSQL
