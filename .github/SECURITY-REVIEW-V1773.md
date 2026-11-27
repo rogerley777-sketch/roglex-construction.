@@ -43,10 +43,12 @@ Fecha de consulta: 2026-11-26.
 
 Consulta de privilegios efectivos realizada el 2026-11-26:
 
-- `anon` y `authenticated` tienen privilegio SQL `TRUNCATE` sobre diez tablas ROGLEX: `roglex_members`, `roglex_organizations`, `roglex_payment_requests`, `roglex_production_records`, `roglex_records`, `roglex_role_permissions`, `roglex_sync_conflicts`, `roglex_sync_events`, `roglex_licenses` y `roglex_license_events`.
+- La consulta efectiva más reciente (2026-11-27) confirma `TRUNCATE` para ambos roles (`anon` y `authenticated`) en siete tablas: `roglex_members`, `roglex_organizations`, `roglex_production_records`, `roglex_records`, `roglex_role_permissions`, `roglex_sync_conflicts` y `roglex_sync_events`.
+- `authenticated` también tiene `TRUNCATE` en `roglex_payment_requests`; `anon` no lo tiene.
+- No se encontró `TRUNCATE` para ninguno de esos roles en `roglex_licenses` ni `roglex_license_events`; no deben presentarse como exposición vigente.
 - `TRUNCATE` no está protegido por políticas RLS. Por tanto, las políticas de fila no neutralizan este privilegio si una vía SQL lo ejecuta con esos roles.
 - Esto es un hallazgo de privilegio excesivo de severidad alta que debe corregirse. No se ejecutó ninguna operación `TRUNCATE` ni se alteró la base.
-- Se prepara una migración aislada que revoca únicamente `TRUNCATE` a `anon` y `authenticated` en esas diez tablas, más una consulta de verificación. Debe probarse primero en staging y aplicarse a producción solo después de respaldo restaurable y regresión.
+- La migración aislada se ajustó para revocar únicamente los privilegios confirmados, separando las siete tablas compartidas de `roglex_payment_requests` para `authenticated`. Debe probarse primero en staging y aplicarse a producción solo después de respaldo restaurable y regresión.
 - No se revocan otros privilegios ni se alteran políticas, RPC, datos o funciones en esta etapa.
 
 ## Riesgos pendientes de prueba
