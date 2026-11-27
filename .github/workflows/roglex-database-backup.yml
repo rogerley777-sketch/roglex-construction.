@@ -24,7 +24,7 @@ jobs:
       - name: Preparar conexión PostgreSQL de Supabase (IPv4 / Session Pooler)
         shell: bash
         env:
-          ROGLEX_CONNECTION: \${{ secrets.ROGLEX_DATABASE_URL }}
+          ROGLEX_CONNECTION: ${{ secrets.ROGLEX_DATABASE_URL }}
         run: |
           python3 - <<'PY'
           import os, sys
