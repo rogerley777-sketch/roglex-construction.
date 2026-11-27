@@ -39,6 +39,16 @@ Fecha de consulta: 2026-11-26.
 - Los eventos de sincronización, conflictos, licencias y eventos de licencia tienen políticas de lectura para miembros; no se observaron políticas de escritura para el cliente en esas tablas.
 - Los triggers observados: límite de usuarios en inserción de miembros, inicialización de permisos al crear organización/miembro, inicialización de licencia al crear organización y exigencia de licencia activa al insertar/actualizar `roglex_records`.
 
+## Hallazgo crítico adicional: privilegio TRUNCATE
+
+Consulta de privilegios efectivos realizada el 2026-11-26:
+
+- `anon` y `authenticated` tienen privilegio SQL `TRUNCATE` sobre diez tablas ROGLEX: `roglex_members`, `roglex_organizations`, `roglex_payment_requests`, `roglex_production_records`, `roglex_records`, `roglex_role_permissions`, `roglex_sync_conflicts`, `roglex_sync_events`, `roglex_licenses` y `roglex_license_events`.
+- `TRUNCATE` no está protegido por políticas RLS. Por tanto, las políticas de fila no neutralizan este privilegio si una vía SQL lo ejecuta con esos roles.
+- Esto es un hallazgo de privilegio excesivo de severidad alta que debe corregirse. No se ejecutó ninguna operación `TRUNCATE` ni se alteró la base.
+- Se prepara una migración aislada que revoca únicamente `TRUNCATE` a `anon` y `authenticated` en esas diez tablas, más una consulta de verificación. Debe probarse primero en staging y aplicarse a producción solo después de respaldo restaurable y regresión.
+- No se revocan otros privilegios ni se alteran políticas, RPC, datos o funciones en esta etapa.
+
 ## Riesgos pendientes de prueba
 
 1. Privilegios SQL sobrantes de `anon`: aunque las políticas RLS actuales no incluyen ese rol, el mínimo privilegio debe quedar explícito y probado.
