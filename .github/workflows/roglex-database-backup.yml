@@ -2,6 +2,11 @@ name: ROGLEX - Respaldo independiente de Supabase
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/roglex-database-backup.yml
 
 permissions:
   contents: read
