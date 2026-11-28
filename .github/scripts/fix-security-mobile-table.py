@@ -43,7 +43,7 @@ css = """<style id="roglex-security-mobile-table-v1">
 if "roglex-security-mobile-table-v1" not in s:
     if "</head>" not in s:
         raise SystemExit("No se encontró </head>; no se aplicó el ajuste móvil.")
-    s = s.replace("</head>", css + "\\n</head>", 1)
+    s = s.replace("</head>", css + "\n</head>", 1)
 
 p.write_text(s, encoding="utf-8")
 print("Tablas móviles convertidas en filas apiladas; sin tocar funciones, datos, logo, colores oficiales ni firma.")
