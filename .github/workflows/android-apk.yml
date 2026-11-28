@@ -492,6 +492,8 @@ jobs:
           p.write_text(s)
           print('Tema interior grafito-rojo-plata agregado. Logo, imágenes, datos y funciones sin modificar.')
           PY
+      - name: Fix responsive security tables on mobile
+        run: python3 .github/scripts/fix-security-mobile-table.py
       - name: Sync web app
         run: npx cap sync android
       - name: Register official ROGLEX OAuth deep link
