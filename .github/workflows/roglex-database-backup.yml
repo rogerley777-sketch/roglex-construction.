@@ -28,34 +28,42 @@ jobs:
         run: |
           python3 - <<'PY'
           import os, sys
-          from urllib.parse import urlparse, quote, unquote
-          raw = os.environ.get("ROGLEX_CONNECTION", "")
+          from urllib.parse import urlparse, urlunparse, parse_qsl, urlencode, quote
+          raw = os.environ.get("ROGLEX_CONNECTION", "").strip()
           if not raw:
               sys.exit("Falta el secreto ROGLEX_DATABASE_URL.")
           if raw.startswith(("postgres://", "postgresql://")):
+              # Respetar usuario, host, puerto y base de datos de la URI
+              # Session Pooler entregada por Supabase; no reconstruirlos.
               p = urlparse(raw)
-              password = p.password
-              if not password:
-                  sys.exit("La URI guardada no contiene contraseña. Secreto no mostrado.")
-              password = unquote(password)
+              if not all((p.hostname, p.username, p.password, p.path.strip("/"))):
+                  sys.exit("La URI de PostgreSQL está incompleta. Secreto no mostrado.")
+              if "pooler.supabase.com" not in (p.hostname or ""):
+                  sys.exit("La URI no apunta al Session Pooler esperado. Secreto no mostrado.")
+              query = dict(parse_qsl(p.query, keep_blank_values=True))
+              query.setdefault("sslmode", "require")
+              url = urlunparse(p._replace(query=urlencode(query)))
+              username = p.username
+              host, port, database = p.hostname, p.port, p.path.lstrip("/")
           else:
-              password = raw
-          # GitHub Actions utiliza IPv4; el endpoint directo de Supabase puede ser IPv6.
-          # Session Pooler (Supavisor) es compatible con IPv4 y pg_dump.
-          url = (
-              "postgresql://postgres.bmrtcrvxaevwjdaoplnv:"
-              + quote(password, safe="")
-              + "@aws-0-sa-east-1.pooler.supabase.com:5432/postgres?sslmode=require"
-          )
-          p = urlparse(url)
-          print("Método: Supavisor Session Pooler (IPv4)")
-          print("Host:", p.hostname)
-          print("Puerto:", p.port)
-          print("Base:", p.path.lstrip("/"))
-          print("Usuario:", p.username)
+              # Compatibilidad con el secreto antiguo que contiene solo la contraseña.
+              url = (
+                  "postgresql://postgres.bmrtcrvxaevwjdaoplnv:"
+                  + quote(raw, safe="")
+                  + "@aws-0-sa-east-1.pooler.supabase.com:5432/postgres?sslmode=require"
+              )
+              p = urlparse(url)
+              username, host, port, database = p.username, p.hostname, p.port, p.path.lstrip("/")
+          print("Método: Supavisor Session Pooler")
+          print("Host:", host)
+          print("Puerto:", port)
+          print("Base:", database)
+          print("Usuario:", username)
           print("Contraseña: [OCULTA]")
           with open(os.environ["GITHUB_ENV"], "a") as f:
-              f.write("DATABASE_URL=" + url + "\n")
+              f.write("DATABASE_URL=" + url + "\\n")
+          with open(os.environ["GITHUB_ENV"], "a") as f:
+              f.write("::add-mask::" + url + "\\n")
           PY
 
       - name: Instalar cliente PostgreSQL
