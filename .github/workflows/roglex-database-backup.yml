@@ -62,7 +62,7 @@ jobs:
           print("Contraseña: [OCULTA]")
           print("::add-mask::" + url)
           with open(os.environ["GITHUB_ENV"], "a") as f:
-              f.write("DATABASE_URL=" + url + "\\n")
+              f.write("DATABASE_URL=" + url + "\n")
           PY
 
       - name: Instalar cliente PostgreSQL
