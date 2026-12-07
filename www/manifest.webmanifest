@@ -1,0 +1,8 @@
+{
+  "name": "ROGLEX V177.3 Pruebas",
+  "short_name": "ROGLEX Test",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#123c32"
+}
