@@ -10,7 +10,7 @@ on:
       - 'package.json'
       - '.github/workflows/roglex-v1773-test.yml'
 permissions:
-  contents: read
+  contents: write
 jobs:
   build-test-apk:
     runs-on: ubuntu-latest
@@ -45,10 +45,15 @@ jobs:
         run: ./gradlew assembleDebug
       - name: Verify APK output
         run: test -s android/app/build/outputs/apk/debug/app-debug.apk
-      - name: Upload test APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: ROGLEX-V1773-TEST-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
+      - name: Publish test APK as a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v177.3-test-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" android/app/build/outputs/apk/debug/app-debug.apk \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --draft \
+            --prerelease \
+            --title "ROGLEX V177.3 - APK de pruebas" \
+            --notes "APK de prueba independiente. No reemplaza la aplicación oficial. Backend de producción desactivado en esta compilación."
