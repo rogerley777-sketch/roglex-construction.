@@ -1,0 +1,47 @@
+name: Inspect ROGLEX web source
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ROGLEX_V1773_WEB_SOURCE.zip'
+      - '.github/workflows/inspect-web-source.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract original web application
+        run: |
+          unzip -o ROGLEX_V1773_WEB_SOURCE.zip -d .
+          test -s www/index.html
+          mkdir -p diagnostics
+          cp www/index.html diagnostics/index.html
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, json
+          p=Path('www/index.html')
+          s=p.read_text(errors='replace')
+          patterns={
+            'template_interpolation':r'\$\{[^\n]{1,240}\}',
+            'mustache':r'\{\{[^\n]{1,240}\}\}',
+            'unexpanded_template_tags':r'<%[=\-]?.{1,200}?%>',
+            'placeholder_words':r'\b(?:undefined|null|TODO|FIXME|PLACEHOLDER)\b'
+          }
+          report={'file':str(p),'bytes':p.stat().st_size,'lines':len(s.splitlines()),'matches':{}}
+          for name,pattern in patterns.items():
+            found=[]
+            for i,line in enumerate(s.splitlines(),1):
+              if re.search(pattern,line):
+                found.append({'line':i,'text':line[:500]})
+            report['matches'][name]=found[:100]
+          Path('diagnostics/report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: roglex-web-source-diagnostics
+          path: diagnostics/
+          retention-days: 7
