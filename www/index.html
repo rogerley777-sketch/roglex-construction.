@@ -644,8 +644,8 @@ async function roglexVerifyMembership(){
  const ss=sbSession();if(!ss?.access_token)throw Error('Inicia sesión con tu correo y contraseña.');
  const me=await sbFetch('/auth/v1/user');if(!me?.id)throw Error('Supabase no pudo validar tu sesión. Inicia sesión nuevamente.');
  localStorage.setItem('roglex_sb_user',JSON.stringify(me));
- const rows=await sbFetch('/rest/v1/roglex_members?user_id=eq.'+encodeURIComponent(me.id)+'&select=organization_id,role&order=created_at.asc');
- if(!Array.isArray(rows)||!rows.length){localStorage.removeItem('roglex_sb_org_id');localStorage.removeItem('roglex_sb_org_name');window.ROGLEX_AUTH_GATE_MESSAGE='Cuenta creada · autorización de empresa pendiente';window.ROGLEX_MEMBERSHIP_HTML='<section style="padding:16px;margin:12px 0;border:1px solid #c7cbd1;border-radius:14px;background:#fff;color:#202328"><h2 style="margin:0 0 8px;color:#202328">Membresía ROGLEX</h2><b style="color:#a90f18">Pendiente de autorización</b><p>Tu cuenta ya existe. El propietario debe vincularla a una empresa y asignar una membresía. Tus datos locales se conservan.</p></section>';return false;}
+ const rows=await sbFetch('/rest/v1/roglex_members?user_id=eq.'+encodeURIComponent(me.id)+'&organization_id=eq.d5db8f84-1a4a-46aa-8116-4274e1ff1218&select=organization_id,role&order=created_at.asc');
+ if(!Array.isArray(rows)||!rows.length){localStorage.removeItem('roglex_sb_org_id');localStorage.removeItem('roglex_sb_org_name');window.ROGLEX_AUTH_GATE_MESSAGE='Cuenta creada · autorización de empresa pendiente';window.ROGLEX_MEMBERSHIP_HTML='<section style="padding:16px;margin:12px 0;border:1px solid #c7cbd1;border-radius:14px;background:#fff;color:#202328"><h2 style="margin:0 0 8px;color:#202328">Acceso a ROGLEX PRUEBAS</h2><b style="color:#a90f18">Pendiente de autorización</b><p>Envía tu solicitud. El administrador revisará y autorizará tu participación. Tus datos locales se conservan.</p><label>Nombre completo</label><input id="testAccessName" placeholder="Tu nombre" style="width:100%;padding:10px;margin:6px 0"><label>Teléfono</label><input id="testAccessPhone" placeholder="Tu teléfono" style="width:100%;padding:10px;margin:6px 0"><label>Comentario</label><textarea id="testAccessReason" placeholder="Qué vas a probar" style="width:100%;padding:10px;margin:6px 0"></textarea><button class="btn primary" onclick="sbSubmitTestAccess()">Enviar solicitud de acceso</button><p id="testAccessMsg" class="small"></p></section>';return false;}
  const membership=rows[0];if(!membership.organization_id)throw Error('La membresía no tiene una empresa vinculada. Contacta al propietario.');
  const orgRows=await sbFetch('/rest/v1/roglex_organizations?id=eq.'+encodeURIComponent(membership.organization_id)+'&select=name');
  if(!orgRows?.length)throw Error('No se pudo verificar la empresa asociada a tu cuenta.');
@@ -2339,8 +2339,8 @@ async function cloudSyncAll(){const status=document.getElementById('cloudSyncSta
 
 <script>
 // ROGLEX V112/V117 — respaldo cloud ampliado con hojas de cálculo y metadatos de sincronización; restauración compatible con V109.
-const ROGLEX_SB_DEFAULT_URL = 'https://roglex-v1773-backend-disabled.invalid';
-const ROGLEX_SB_DEFAULT_KEY = 'ROGLEX_TEST_BACKEND_DISABLED';
+const ROGLEX_SB_DEFAULT_URL = 'https://bmrtcrvxaevwjdaoplnv.supabase.co';
+const ROGLEX_SB_DEFAULT_KEY = 'sb_publishable_-_iGidvQcSqjmR_Fw3MgRg_NRojcH3G';
 function sbCfg(){
   return {
     url:(localStorage.getItem('roglex_sb_url') || ROGLEX_SB_DEFAULT_URL).replace(/\/+$/,''),
@@ -2506,23 +2506,13 @@ function sbLogout(){
   localStorage.removeItem('roglex_sb_session');localStorage.removeItem('roglex_sb_user');localStorage.removeItem('roglex_sb_org_id');localStorage.removeItem('roglex_sb_org_name');localStorage.removeItem('roglex_sb_snapshot_revision');
   sbStatus('Sesión cerrada en este dispositivo. Los datos locales siguen intactos.');toast('Sesión cerrada');render();
 }
-async function sbCreateWorkspace(){
-  try{
-    if(sbOrg())throw Error('Este dispositivo ya está vinculado a una empresa. Usa Buscar empresa; no crees otra para evitar duplicados.');
-    if(!sbSession()?.access_token)throw Error('Inicia sesión primero.');
-    const name=(document.getElementById('sbCompany')?.value||db.companyConfig?.name||'ROGLEX Construction').trim();
-    const result=await sbFetch('/rest/v1/rpc/roglex_create_workspace',{method:'POST',body:JSON.stringify({p_name:name})});
-    const id=typeof result==='string'?result:(result?.roglex_create_workspace||result);
-    if(!id||typeof id!=='string')throw Error('No se recibió el identificador de empresa.');
-    localStorage.setItem('roglex_sb_org_id',id);localStorage.setItem('roglex_sb_org_name',name);localStorage.removeItem('roglex_sb_snapshot_revision');
-    sbStatus('Empresa creada en la nube: '+name);toast('Empresa creada en Supabase');render();sbScheduleAutoSync();
-  }catch(e){sbStatus(e.message,true);toast(e.message);}
-}
+async function sbSubmitTestAccess(){try{if(!sbSession()?.access_token)throw Error('Inicia sesión primero.');const full_name=(document.getElementById('testAccessName')?.value||'').trim();const phone=(document.getElementById('testAccessPhone')?.value||'').trim();const reason=(document.getElementById('testAccessReason')?.value||'').trim();const result=await sbFetch('/rest/v1/rpc/roglex_submit_test_access_request',{method:'POST',body:JSON.stringify({p_full_name:full_name,p_phone:phone,p_reason:reason})});const el=document.getElementById('testAccessMsg');if(el)el.textContent='Solicitud enviada. Espera la aprobación del administrador.';sbStatus('Solicitud de acceso enviada para revisión.');toast('Solicitud enviada');}catch(e){sbStatus(e.message,true);toast(e.message);}}
+async function sbCreateWorkspace(){try{throw Error('La creación libre de empresas está desactivada en esta versión de pruebas. Envía una solicitud de acceso a ROGLEX PRUEBAS.');}catch(e){sbStatus(e.message,true);toast(e.message);}}
 async function sbFindWorkspace(silent=false){
   try{
     if(!sbSession()?.access_token)throw Error('Inicia sesión primero.');
     const user=JSON.parse(localStorage.getItem('roglex_sb_user')||'{}');
-    const rows=await sbFetch('/rest/v1/roglex_members?user_id=eq.'+encodeURIComponent(user.id)+'&select=organization_id,role');
+    const rows=await sbFetch('/rest/v1/roglex_members?user_id=eq.'+encodeURIComponent(user.id)+'&organization_id=eq.d5db8f84-1a4a-46aa-8116-4274e1ff1218&select=organization_id,role');
     if(!rows.length){if(!silent)throw Error('Esta cuenta todavía no pertenece a una empresa. Pulsa Crear empresa en nube.');sbStatus('Sesión iniciada. Falta crear la empresa.');return;}
     const chosen=rows[0];const previousOrg=sbOrg();localStorage.setItem('roglex_sb_org_id',chosen.organization_id);if(previousOrg!==chosen.organization_id)localStorage.removeItem('roglex_sb_snapshot_revision');
     const orgRows=await sbFetch('/rest/v1/roglex_organizations?id=eq.'+encodeURIComponent(chosen.organization_id)+'&select=name');if(orgRows[0]?.name)localStorage.setItem('roglex_sb_org_name',orgRows[0].name);
