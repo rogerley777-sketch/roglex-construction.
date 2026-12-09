@@ -57,13 +57,6 @@ jobs:
           "$BT/aapt" dump badging signed/ROGLEX-ADMIN-OFICIAL.apk | tee signed/package.txt
           grep "package: name='com.roglex.admin.official'" signed/package.txt
           rm -f admin.keystore signed/roglex-admin-aligned.apk
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ROGLEX-ADMIN-ANDROID-OFICIAL
-          path: signed/ROGLEX-ADMIN-OFICIAL.apk
-          if-no-files-found: error
-          retention-days: 90
-
       - name: Publicar APK instalable para descarga directa
         env:
           GH_TOKEN: ${{ github.token }}
