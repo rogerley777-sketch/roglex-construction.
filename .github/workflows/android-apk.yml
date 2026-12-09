@@ -3,6 +3,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main, fix/security-center-mobile-layout]
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -608,8 +611,14 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ROGLEX-V1773-debug-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+      - name: Publicar APK descargable sin usar almacenamiento de artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          TAG="roglex-android-debug-${GITHUB_RUN_ID}"
+          gh release create "$TAG" "$APK" \
+            --title "ROGLEX Android instalable - ${GITHUB_RUN_ID}" \
+            --notes "Compilación Android generada desde el proyecto ROGLEX Construction. APK debug; no es una APK firmada para distribución oficial."
