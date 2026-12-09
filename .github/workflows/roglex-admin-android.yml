@@ -1,5 +1,6 @@
 name: ROGLEX Admin - APK Android independiente
 # Rebuilds the standalone signed APK whenever the admin wrapper changes.
+# Refresh build for the REST-only admin controls.
 # Rebuild trigger: refresh fixed admin web deployment.
 on:
   workflow_dispatch:
