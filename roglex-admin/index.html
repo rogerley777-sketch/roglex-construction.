@@ -76,7 +76,7 @@ async function refresh(){
  try{
   const [req,lic,test]=await Promise.all([
    api('/rest/v1/rpc/roglex_admin_list_payment_requests',{method:'POST',body:{}}),
-   api('/rest/v1/roglex_licenses?select=organization_id,plan,status,max_users,starts_at,expires_at,updated_at&order=updated_at.desc'),
+   api('/rest/v1/rpc/roglex_admin_list_licenses',{method:'POST',body:{}}),
    api('/rest/v1/rpc/roglex_admin_list_test_access_requests',{method:'POST',body:{}})
   ]);
   renderRequests(req||[]);renderLicenses(lic||[]);renderTestAccess(test||[]);
