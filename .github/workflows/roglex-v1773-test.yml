@@ -11,7 +11,6 @@ on:
       - '.github/workflows/roglex-v1773-test.yml'
 permissions:
   contents: write
-  actions: write
 jobs:
   build-test-apk:
     runs-on: ubuntu-latest
@@ -46,16 +45,15 @@ jobs:
         run: ./gradlew assembleDebug
       - name: Verify APK output
         run: test -s android/app/build/outputs/apk/debug/app-debug.apk
-      - name: Free old workflow artifact storage
+      - name: Publish isolated test APK as a draft release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?per_page=100" --jq '.artifacts[].id' | while read id; do
-            [ -z "$id" ] || gh api --method DELETE "repos/${GITHUB_REPOSITORY}/actions/artifacts/$id"
-          done
-      - name: Upload test APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: ROGLEX-V1773-TEST-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          retention-days: 1
+          TAG="v177.3-test-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" android/app/build/outputs/apk/debug/app-debug.apk \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --draft \
+            --prerelease \
+            --title "ROGLEX V177.3 - APK de pruebas" \
+            --notes "APK de prueba independiente. No reemplaza la aplicación oficial. Aplicación aislada de pruebas; requiere autorización del administrador."
