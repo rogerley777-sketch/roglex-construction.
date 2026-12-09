@@ -107,7 +107,7 @@ function renderTestAccess(rows){
 }
 async function review(id,decision){
  const note=prompt(decision==='approved'?'Nota de aprobación (opcional):':'Motivo del rechazo:','');if(note===null)return;
- try{await api('/rest/v1/rpc/roglex_admin_review_payment',{method:'POST',body:{p_payment_id:id,p_decision:decision,p_note:note}});msg('Solicitud procesada.');await refresh()}catch(e){msg(e.message,true)}
+ try{const result=await api('/rest/v1/rpc/roglex_admin_review_payment',{method:'POST',body:{p_payment_id:id,p_decision:decision,p_note:note}});if(decision==='approved'&&result?.license_key){msg('Pago aprobado. CÓDIGO DE LICENCIA: '+result.license_key+' — Entrégalo al cliente para activar su licencia.')}else{msg('Solicitud rechazada correctamente.')}await refresh()}catch(e){msg(e.message,true)}
 }
 async function setLicense(org,status){
  if(!confirm('¿Confirmas el cambio de licencia a '+status+'?'))return;
