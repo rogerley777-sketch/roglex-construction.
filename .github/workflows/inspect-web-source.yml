@@ -51,13 +51,37 @@ jobs:
               if tag.lower()=='script': self.in_script=False
           scan=Scan(); scan.feed(s)
           report['script_open_tags']=len(scan.inline)
-          report['script_close_tags']=len(re.findall(r'</script\\s*>',s,re.I))
           report['script_tags']=scan.inline[:80]
+          report['script_boundary_check']='HTMLParser completed without parser exception'
           report['html_start']=s[:5000]
           print(json.dumps(report,ensure_ascii=False,indent=2))
           PY
-      - uses: actions/upload-artifact@v4
-        with:
-          name: roglex-web-source-diagnostics
-          path: diagnostics/
-          retention-days: 7
+      - name: Check JavaScript blocks for syntax errors
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import subprocess, tempfile
+          class Scripts(HTMLParser):
+            def __init__(self):
+              super().__init__(); self.active=False; self.buf=[]; self.blocks=[]
+            def handle_starttag(self,tag,attrs):
+              if tag.lower()=='script':
+                self.active=True; self.buf=[]
+            def handle_data(self,data):
+              if self.active:self.buf.append(data)
+            def handle_endtag(self,tag):
+              if tag.lower()=='script' and self.active:
+                self.blocks.append(''.join(self.buf)); self.active=False
+          parser=Scripts(); parser.feed(Path('www/index.html').read_text(errors='replace'))
+          print(f'Inline/external script elements: {len(parser.blocks)}')
+          failed=[]
+          for i,code in enumerate(parser.blocks,1):
+            if not code.strip(): continue
+            f=Path(f'/tmp/roglex-script-{i}.js'); f.write_text(code)
+            r=subprocess.run(['node','--check',str(f)],capture_output=True,text=True)
+            print(f'Script {i}: '+('OK' if r.returncode==0 else 'SYNTAX ERROR'))
+            if r.returncode:
+              print(r.stderr[:4000]); failed.append(i)
+          if failed: raise SystemExit('JavaScript syntax errors in blocks: '+str(failed))
+          PY
