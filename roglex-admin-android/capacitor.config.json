@@ -4,10 +4,10 @@
   "webDir": "www",
   "bundledWebRuntime": false,
   "server": {
-    "url": "https://roglex-admin-i7scf760y-rogerley777-2323.vercel.app",
+    "url": "https://roglex-admin-7hdpnpa1t-rogerley777-2323.vercel.app",
     "cleartext": false,
     "allowNavigation": [
-      "roglex-admin-i7scf760y-rogerley777-2323.vercel.app"
+      "roglex-admin-7hdpnpa1t-rogerley777-2323.vercel.app"
     ]
   }
 }
