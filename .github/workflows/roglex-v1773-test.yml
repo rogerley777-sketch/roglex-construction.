@@ -56,4 +56,4 @@ jobs:
             --draft \
             --prerelease \
             --title "ROGLEX V177.3 - APK de pruebas" \
-            --notes "APK de prueba independiente. No reemplaza la aplicación oficial. Backend de producción desactivado en esta compilación."
+            --notes "APK de prueba independiente. No reemplaza la aplicación oficial. Backend compartido con acceso limitado exclusivamente a la organización ROGLEX PRUEBAS; requiere autorización del administrador."
