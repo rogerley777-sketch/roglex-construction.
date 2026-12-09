@@ -75,6 +75,10 @@ jobs:
                 self.blocks.append(''.join(self.buf)); self.active=False
           parser=Scripts(); parser.feed(Path('www/index.html').read_text(errors='replace'))
           print(f'Inline/external script elements: {len(parser.blocks)}')
+          print('SERVICE WORKER SOURCE:')
+          print(Path('www/sw.js').read_text(errors='replace')[:12000])
+          print('MANIFEST SOURCE:')
+          print(Path('www/manifest.webmanifest').read_text(errors='replace')[:3000])
           failed=[]
           for i,code in enumerate(parser.blocks,1):
             if not code.strip(): continue
