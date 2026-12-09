@@ -1,4 +1,5 @@
 name: ROGLEX Admin - APK Android independiente
+# Rebuilds the standalone signed APK whenever the admin wrapper changes.
 on:
   workflow_dispatch:
   push:
