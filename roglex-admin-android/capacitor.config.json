@@ -2,12 +2,5 @@
   "appId": "com.roglex.admin.official",
   "appName": "ROGLEX Admin",
   "webDir": "www",
-  "bundledWebRuntime": false,
-  "server": {
-    "url": "https://roglex-admin-qsvuf09fw-rogerley777-2323.vercel.app",
-    "cleartext": false,
-    "allowNavigation": [
-      "roglex-admin-qsvuf09fw-rogerley777-2323.vercel.app"
-    ]
-  }
+  "bundledWebRuntime": false
 }
