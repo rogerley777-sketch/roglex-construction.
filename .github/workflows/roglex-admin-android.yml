@@ -49,6 +49,25 @@ jobs:
         run: |
           npm install
           npx cap add android
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = 'android/app/src/main/AndroidManifest.xml';
+          let manifest = fs.readFileSync(path, 'utf8');
+          const marker = '<intent-filter>\\n                <action android:name="android.intent.action.MAIN" />';
+          const deepLink = `<intent-filter android:autoVerify="false">
+                          <action android:name="android.intent.action.VIEW" />
+                          <category android:name="android.intent.category.DEFAULT" />
+                          <category android:name="android.intent.category.BROWSABLE" />
+                          <data android:scheme="com.roglex.admin.official" android:host="auth" android:path="/callback" />
+                      </intent-filter>
+                      `;
+          if (!manifest.includes('android:scheme="com.roglex.admin.official"')) {
+            const activityEnd = manifest.indexOf('</activity>');
+            if (activityEnd < 0) throw new Error('No se encontró MainActivity para configurar el retorno OAuth.');
+            manifest = manifest.slice(0, activityEnd) + deepLink + manifest.slice(activityEnd);
+            fs.writeFileSync(path, manifest);
+          }
+          NODE
           npx cap sync android
       - name: Compilar APK release
         working-directory: roglex-admin-android/android
