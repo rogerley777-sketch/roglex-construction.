@@ -1,0 +1,65 @@
+name: Publish ROGLEX web demo
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'ROGLEX_V1773_WEB_SOURCE.zip'
+      - '.github/workflows/deploy-roglex-pages.yml'
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Extract web application
+        run: |
+          mkdir -p site
+          unzip -o ROGLEX_V1773_WEB_SOURCE.zip -d site
+          test -s site/www/index.html
+      - name: Integrate Sell Micro SaaS badge
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('site/www/index.html')
+          s=p.read_text(encoding='utf-8')
+          marker='id="roglex-sellmicrosaas-badge"'
+          if marker not in s:
+              badge = '''
+          <div id="roglex-sellmicrosaas-badge" style="display:flex;justify-content:center;align-items:center;padding:10px 12px;background:#080d19;border-top:1px solid #26324a;">
+            <a href="https://sellmicrosaas.com/listing/roglex-construction-construction-software-digital-project/" target="_blank" rel="noopener noreferrer" aria-label="ROGLEX Construction listed on Sell Micro SaaS">
+              <img src="https://sellmicrosaas.com/badge.svg" alt="ROGLEX Construction is listed on Sell Micro SaaS" width="200" height="44" style="display:block;max-width:100%;height:auto;" />
+            </a>
+          </div>
+          '''
+              if '</body>' not in s:
+                  raise SystemExit('No se encontró </body> en www/index.html')
+              s=s.replace('</body>', badge+'\\n</body>', 1)
+              p.write_text(s, encoding='utf-8')
+          if p.read_text(encoding='utf-8').count(marker) != 1:
+              raise SystemExit('La insignia no quedó integrada exactamente una vez')
+          print('Insignia integrada en site/www/index.html')
+          PY
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/www
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
