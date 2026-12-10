@@ -1,153 +1,178 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10243b"><title>ROGLEX Admin</title><style>
-:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,Arial;color:#14243a;background:#eef2f7;font-synthesis:none}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 0%,#e0e9f5 0,transparent 38%),#eef2f7}header{background:linear-gradient(115deg,#0a1930,#142d4c);color:white;padding:19px max(22px,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;box-shadow:0 8px 26px #07172b24;position:sticky;top:0;z-index:5}header b{letter-spacing:.22em;color:#e9b638;font-size:22px}header div div{font-size:11px;letter-spacing:.2em;color:#dce6f2}main{max-width:1180px;margin:32px auto;padding:0 18px}.panel{background:#fff;border:1px solid #dce4ee;border-radius:20px;padding:25px;margin-bottom:20px;box-shadow:0 16px 45px #132b4710}.login{max-width:480px;margin:7vh auto;padding:30px}.login h1{font-size:clamp(27px,5vw,36px);letter-spacing:-.04em}.muted{color:#718096;line-height:1.5}label{display:block;font-size:13px;font-weight:750;margin:15px 0 7px}input,select,textarea{width:100%;padding:14px 15px;border:1px solid #cbd6e3;border-radius:12px;font:inherit;background:#fbfcfe;color:#14243a}input:focus{outline:3px solid #dbeafe;border-color:#4d83c5}button{border:0;border-radius:12px;padding:13px 17px;font-weight:750;cursor:pointer;background:linear-gradient(110deg,#10243d,#1c3a5e);color:white;box-shadow:0 5px 14px #10243d18;transition:transform .15s,filter .15s}button:hover{filter:brightness(1.1);transform:translateY(-1px)}button:disabled{opacity:.55;cursor:wait}button.secondary{background:#edf2f8;color:#172536;box-shadow:none}button.good{background:#137b56}button.bad{background:#a92e39}.google{width:100%;background:white;color:#263548;border:1px solid #d7e0ea;box-shadow:none;display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px}.google-mark{font-weight:900;font-size:19px;color:#4285f4}.or{display:flex;align-items:center;gap:12px;color:#94a3b8;font-size:12px;margin:18px 0}.or:before,.or:after{content:'';height:1px;background:#e5eaf0;flex:1}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}.stat{padding:18px;border-radius:15px;background:linear-gradient(145deg,#f7f9fc,#edf2f8);border:1px solid #e6ecf3}.stat strong{display:block;font-size:27px;color:#10243b;margin-top:5px}.request{border:1px solid #e0e7ef;border-radius:15px;padding:17px;margin:13px 0;background:#fff}.tag{display:inline-block;padding:5px 10px;border-radius:99px;background:#edf1f5;font-size:12px;font-weight:800}.tag.pending{background:#fff2cf;color:#825800}.tag.approved{background:#dff5e9;color:#12613f}.tag.rejected{background:#fbe3e5;color:#992c36}.hidden{display:none!important}.notice{padding:13px 15px;border-radius:12px;background:#eef4fb;color:#243c58;margin:13px 0}.error{background:#fde9e9;color:#8b2028}h1,h2{margin-top:0}small{color:#6a7889}@media(max-width:600px){header{padding:16px 19px}main{margin:18px auto;padding:0 13px}.panel{padding:17px;border-radius:16px}.login{margin:5vh auto;padding:22px}.row>*{min-width:100%}}
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101f32">
+<title>ROGLEX Admin</title>
+<style>
+:root{color-scheme:dark;--bg:#07111d;--surface:#101e2e;--surface2:#16283b;--line:#263b50;--text:#edf3f8;--muted:#9aabba;--gold:#e7b64c;--green:#20b889;--red:#e26a72;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--text)}button,input{font:inherit}header{height:70px;padding:0 clamp(16px,4vw,48px);display:flex;align-items:center;justify-content:space-between;background:#0b1725;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{font-weight:900;letter-spacing:.2em;font-size:21px;color:var(--gold)}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:.22em;margin-top:3px}
+main{width:min(1120px,100%);margin:34px auto;padding:0 18px}.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:18px}
+.login{width:min(440px,100%);margin:8vh auto}.login h1{font-size:29px;margin:0 0 8px}.muted{color:var(--muted);line-height:1.5}label{display:block;margin:17px 0 7px;font-size:13px;font-weight:700}
+input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:10px;background:#091522;color:var(--text);outline:none}input:focus{border-color:var(--gold)}
+button{border:0;border-radius:10px;padding:12px 16px;background:var(--gold);color:#111b26;font-weight:800;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.wide{width:100%;margin-top:15px}.google{width:100%;margin-top:10px;background:#f5f7fa;color:#17283a}.secondary{background:#24384c;color:var(--text)}.approve{background:var(--green);color:#05251d}.reject{background:var(--red);color:#2b090d}
+.hidden{display:none!important}.notice{padding:12px 14px;border-radius:10px;background:#1a354b;color:#d9e8f5;margin-top:14px;overflow-wrap:anywhere}.error{background:#4a2029;color:#ffdce0}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.stat{background:var(--surface2);border:1px solid var(--line);padding:16px;border-radius:12px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:25px;margin-top:7px;overflow-wrap:anywhere}
+h1,h2{margin-top:0}h2{font-size:19px}.item{padding:16px;border:1px solid var(--line);border-radius:12px;margin-top:12px;background:#0c1927}.item p{margin:8px 0;color:#c1ccd7;overflow-wrap:anywhere}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1;min-width:110px}.pill{display:inline-block;border-radius:30px;padding:4px 9px;background:#27394c;color:#e8eef5;font-size:11px;font-weight:800}.pill.pending{background:#55421d;color:#ffe4a4}.pill.active,.pill.approved{background:#124b3b;color:#a5f1d4}.pill.rejected,.pill.cancelled{background:#51242b;color:#ffc2c8}
+.empty{color:var(--muted);padding:14px 0}.subhead{color:var(--muted);font-size:13px;margin-top:-8px}
+@media(max-width:600px){main{margin:18px auto;padding:0 12px}.card{padding:17px}.login{margin:5vh auto}.login h1{font-size:25px}header{height:64px}}
 </style>
-<style id="roglex-admin-modern-v2">
-:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#17243a;background:#f4f6fa;--navy:#10243b;--gold:#e8ad27;--muted:#66758a;--line:#dfe5ed}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#e5ebf4 0,transparent 55%),#f4f6fa;min-height:100vh}
-header{position:sticky;top:0;z-index:5;background:linear-gradient(110deg,#0b192c,#142e4b);color:white;padding:17px max(20px,calc((100% - 1180px)/2));min-height:76px;box-shadow:0 8px 28px #0b192c22}
-header b{font-size:22px;letter-spacing:.25em;color:var(--gold)}header div div{font-size:11px;letter-spacing:.22em;color:#d8e0eb;margin-top:4px}
-main{max-width:1180px;margin:34px auto;padding:0 18px}.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px;margin-bottom:20px;box-shadow:0 14px 45px #1328440b}
-.login{max-width:490px;margin:7vh auto;padding:34px}.login h1{font-size:clamp(28px,5vw,38px);letter-spacing:-.045em;line-height:1.08;margin:0 0 12px;color:#12243a}.login>p{font-size:15px;line-height:1.55;color:var(--muted)}
-label{display:block;font-size:13px;font-weight:750;margin:18px 0 8px;color:#24354c}
-input,select,textarea{width:100%;padding:15px 16px;border:1px solid #d3dce7;border-radius:12px;font:inherit;background:#f9fbfd;color:#15243a;transition:.18s}
-input:focus,select:focus,textarea:focus{outline:3px solid #e8ad2733;border-color:#d5a01d;background:#fff}
-button{border:0;border-radius:12px;padding:13px 17px;font:inherit;font-weight:750;cursor:pointer;background:var(--navy);color:white;transition:transform .15s,box-shadow .15s,background .15s}
-button:hover{transform:translateY(-1px);box-shadow:0 8px 18px #10243b20}button:active{transform:scale(.985)}button:disabled{opacity:.55;cursor:wait}
-button.secondary{background:#edf1f6;color:#26374d}button.good{background:#137b56}button.bad{background:#a92e39}
-.google-btn{width:100%;margin-top:11px;background:#fff;color:#263449;border:1px solid #d6dee8;display:flex;align-items:center;justify-content:center;gap:12px;box-shadow:0 3px 12px #10243b0a}
-.google-btn:hover{background:#f8fafc}.google-g{font-size:19px;font-weight:900;color:#4285f4}
-.primary-login{width:100%;margin-top:18px;padding:15px}
-.login-divider{display:flex;align-items:center;gap:12px;margin:17px 0;color:#97a2b1;font-size:12px}.login-divider:before,.login-divider:after{content:"";height:1px;background:#e4e9ef;flex:1}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}.stat{padding:18px;border-radius:15px;background:linear-gradient(145deg,#f7f9fc,#eef2f7);border:1px solid #e8edf3}.stat strong{display:block;font-size:26px;color:var(--navy);margin-top:5px}
-.request{border:1px solid #e3e8ef;border-radius:15px;padding:17px;margin:13px 0;background:#fff}.tag{display:inline-block;padding:5px 10px;border-radius:99px;background:#edf1f5;font-size:12px;font-weight:800}.tag.pending{background:#fff2cf;color:#825800}.tag.approved{background:#dff5e9;color:#12613f}.tag.rejected{background:#fbe3e5;color:#992c36}
-.hidden{display:none!important}.muted{color:var(--muted)}.notice{padding:13px 15px;border-radius:12px;background:#eef4fb;color:#243c58;margin:14px 0;line-height:1.45}.error{background:#fde9e9;color:#8b2028}
-h1,h2{color:#15263d;letter-spacing:-.025em}h2{font-size:21px}a{color:#1c5d9d;font-weight:700}
-@media(max-width:600px){header{padding:15px 18px;min-height:70px}main{margin:18px auto;padding:0 13px}.login{margin:5vh auto;padding:25px 21px;border-radius:18px}.panel{padding:19px;border-radius:16px}.row{gap:8px}.row button{min-width:120px}}
-</style>
-</head><body><header><div><b>ROGLEX</b><div style="font-size:12px;letter-spacing:.15em">ADMINISTRACIÓN PRIVADA</div></div><button id="logout" class="secondary hidden" onclick="logout()">Cerrar sesión</button></header>
-<main><section id="login" class="panel login"><h1>Panel de administración</h1><p class="muted">Acceso exclusivo para el administrador principal de ROGLEX.</p><label>Correo administrador</label><input id="email" type="email" autocomplete="username" placeholder="Correo de administrador"><label>Contraseña</label><input id="password" type="password" autocomplete="current-password"><button class="primary-login" onclick="login()">Ingresar al panel</button><button id="googleLogin" class="google-btn" type="button" onclick="loginWithGoogle()"><span class="google-g">G</span> Continuar con Google</button><div class="login-divider">o ingresa con tu correo</div><div id="loginMsg" class="notice hidden"></div></section>
-<section id="dashboard" class="hidden"><div class="panel"><div class="row"><div><h1>Centro de control</h1><p class="muted">Empresas, pagos, membresías y autorizaciones.</p></div><button class="secondary" onclick="refresh()">Actualizar datos</button></div><div id="summary" class="stats"></div></div>
-<div class="panel"><h2>Solicitudes de membresía</h2><p class="muted">Revisa el comprobante y la operación antes de aprobar. Aprobar genera una licencia pendiente; luego debes activarla.</p><div id="requests">Cargando…</div></div>
-<div class="panel"><h2>Acceso a ROGLEX PRUEBAS</h2><p class="muted">Autoriza únicamente a los participantes que revisaste. Al aprobar, se les agrega como miembros de la organización de pruebas.</p><div id="testAccessRequests">Cargando solicitudes…</div></div>
-<div class="panel"><h2>Licencias y empresas</h2><div id="licenses">Cargando…</div></div><div id="message" class="notice hidden"></div></section></main>
+</head>
+<body>
+<header><div class="brand">ROGLEX<small>ADMINISTRACIÓN PRIVADA</small></div><button id="logout" class="secondary hidden" type="button">Cerrar sesión</button></header>
+<main>
+<section id="login" class="card login">
+<h1>Acceso administrativo</h1><p class="muted">Panel privado de control ROGLEX. Solo cuentas autorizadas.</p>
+<form id="loginForm"><label for="email">Correo administrador</label><input id="email" type="email" autocomplete="username" required placeholder="correo@empresa.com"><label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password" required><button class="wide" id="emailLogin" type="submit">Ingresar al panel</button></form>
+<button class="google" id="googleLogin" type="button">G&nbsp; Continuar con Google</button><div id="loginMsg" class="notice hidden" role="alert"></div>
+</section>
+<section id="dashboard" class="hidden">
+<div class="card"><div class="topline"><div><h1>Centro de control</h1><p class="muted">Supervisión de empresas, pagos, membresías y accesos de prueba.</p></div><button id="refresh" class="secondary" type="button">Actualizar</button></div><div id="summary" class="grid"></div></div>
+<div class="card"><h2>Solicitudes de membresía</h2><p class="subhead">Verifica el pago antes de aprobar o rechazar.</p><div id="requests"><p class="empty">Cargando…</p></div></div>
+<div class="card"><h2>Acceso a ROGLEX PRUEBAS</h2><p class="subhead">Revisa y autoriza solicitudes de acceso al entorno de pruebas.</p><div id="testAccessRequests"><p class="empty">Cargando…</p></div></div>
+<div class="card"><h2>Licencias y empresas</h2><div id="licenses"><p class="empty">Cargando…</p></div></div>
+<div id="message" class="notice hidden" role="status"></div>
+</section>
+</main>
 <script>
+'use strict';
 const SB_URL='https://bmrtcrvxaevwjdaoplnv.supabase.co';
 const SB_KEY='sb_publishable_-_iGidvQcSqjmR_Fw3MgRg_NRojcH3G';
-let token='',user=null,refreshToken=localStorage.getItem('roglex_admin_refresh')||'';
+const OAUTH_REDIRECT='com.roglex.admin.official://auth/callback';
 const $=id=>document.getElementById(id);
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function showError(target,error){const el=$(target);el.textContent=error.message||String(error);el.className='notice error';el.classList.remove('hidden')}
-async function refreshAuthToken(){
+let accessToken='',refreshToken=localStorage.getItem('roglex_admin_refresh')||'',currentUser=null;
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function notice(id,error){const el=$(id);el.textContent=error?.message||String(error);el.className='notice error';el.classList.remove('hidden')}
+function showMessage(message,isError=false){const el=$('message');el.textContent=message;el.className='notice'+(isError?' error':'');el.classList.remove('hidden')}
+function saveRefresh(value){refreshToken=value||'';if(refreshToken)localStorage.setItem('roglex_admin_refresh',refreshToken);else localStorage.removeItem('roglex_admin_refresh')}
+async function refreshAuth(){
  if(!refreshToken)throw Error('La sesión venció. Ingresa nuevamente.');
- const r=await fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:refreshToken})});
- const d=await r.json();if(!r.ok)throw Error(d.msg||d.message||'No se pudo renovar la sesión');
- token=d.access_token;refreshToken=d.refresh_token||refreshToken;user=d.user||user;localStorage.setItem('roglex_admin_refresh',refreshToken);
+ const response=await fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:refreshToken})});
+ const data=await response.json();if(!response.ok)throw Error(data.msg||data.message||'No se pudo renovar la sesión.');
+ accessToken=data.access_token;saveRefresh(data.refresh_token||refreshToken);currentUser=data.user||currentUser;
 }
-async function api(path,options={}){
- const method=options.method||'GET',body=options.body;
- const send=()=>fetch(SB_URL+path,{method,headers:{apikey:SB_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json',Prefer:'return=representation'},...(body===undefined?{}:{body:JSON.stringify(body)})});
- let r=await send();if(r.status===401&&refreshToken){await refreshAuthToken();r=await send()}
- const raw=await r.text();let data;try{data=raw?JSON.parse(raw):null}catch{data=raw}
- if(!r.ok)throw Error(data?.message||data?.hint||data?.details||raw||'Error de conexión');return data;
+async function api(path,{method='GET',body}={}){
+ const send=()=>fetch(SB_URL+path,{method,headers:{apikey:SB_KEY,Authorization:'Bearer '+accessToken,'Content-Type':'application/json',Prefer:'return=representation'},...(body===undefined?{}:{body:JSON.stringify(body)})});
+ let response=await send();if(response.status===401&&refreshToken){await refreshAuth();response=await send()}
+ const raw=await response.text();let data=null;try{data=raw?JSON.parse(raw):null}catch{data=raw}
+ if(!response.ok)throw Error(data?.message||data?.hint||data?.details||raw||'Error de conexión con el servidor.');
+ return data;
 }
-const ADMIN_OAUTH_REDIRECT='com.roglex.admin.official://auth/callback';
-function loginWithGoogle(){
- const redirect=encodeURIComponent(ADMIN_OAUTH_REDIRECT);
- location.href=SB_URL+'/auth/v1/authorize?provider=google&redirect_to='+redirect;
-}
-async function completeOAuthCallback(callbackUrl){
- const parsed=new URL(callbackUrl);
- const params=new URLSearchParams(parsed.hash.slice(1)||parsed.search.slice(1));
- if(params.has('error_description')||params.has('error'))throw Error(params.get('error_description')||params.get('error'));
- const access=params.get('access_token');
- if(!access)return false;
- token=access;refreshToken=params.get('refresh_token')||'';
- if(refreshToken)localStorage.setItem('roglex_admin_refresh',refreshToken);
- const r=await fetch(SB_URL+'/auth/v1/user',{headers:{apikey:SB_KEY,Authorization:'Bearer '+token}});
- user=await r.json();if(!r.ok)throw Error(user.message||'No se pudo validar Google');
- await enterDashboard();return true;
-}
-function registerNativeOAuthListener(){
- const cap=window.Capacitor;
- const app=cap?.registerPlugin?.('App')||cap?.Plugins?.App;
- if(!app?.addListener)return;
- app.addListener('appUrlOpen',async event=>{
-  if(!event?.url?.startsWith(ADMIN_OAUTH_REDIRECT))return;
-  try{await completeOAuthCallback(event.url)}catch(e){showError('loginMsg',e)}
- });
-}
-
-async function login(){
- const button=document.querySelector('#login .primary-login');button.disabled=true;
- try{
-  $('loginMsg').classList.add('hidden');
-  const r=await fetch(SB_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:$('email').value.trim(),password:$('password').value})});
-  const d=await r.json();if(!r.ok)throw Error(d.msg||d.message||'Credenciales incorrectas');
-  token=d.access_token;refreshToken=d.refresh_token||'';user=d.user;if(refreshToken)localStorage.setItem('roglex_admin_refresh',refreshToken);
-  await enterDashboard();
- }catch(e){showError('loginMsg',e)}finally{button.disabled=false}
-}
-async function enterDashboard(){
+async function validateAndOpen(){
  const allowed=await api('/rest/v1/rpc/roglex_platform_is_admin',{method:'POST',body:{}});
  if(allowed!==true)throw Error('Esta cuenta no tiene permisos de administrador.');
- $('login').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logout').classList.remove('hidden');await refresh();
+ $('login').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logout').classList.remove('hidden');
+ await loadDashboard();
 }
-function logout(){token='';user=null;refreshToken='';localStorage.removeItem('roglex_admin_refresh');$('dashboard').classList.add('hidden');$('logout').classList.add('hidden');$('login').classList.remove('hidden');$('password').value=''}
-function msg(t,bad=false){$('message').textContent=t;$('message').className='notice'+(bad?' error':'');$('message').classList.remove('hidden')}
-async function refresh(){
+async function emailLogin(event){
+ event.preventDefault();$('emailLogin').disabled=true;$('loginMsg').classList.add('hidden');
  try{
-  const [req,lic,test]=await Promise.all([
+  const response=await fetch(SB_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:$('email').value.trim(),password:$('password').value})});
+  const data=await response.json();if(!response.ok)throw Error(data.msg||data.message||'Correo o contraseña incorrectos.');
+  accessToken=data.access_token;saveRefresh(data.refresh_token);currentUser=data.user;await validateAndOpen();
+ }catch(error){notice('loginMsg',error)}finally{$('emailLogin').disabled=false}
+}
+function googleLogin(){
+ const url=SB_URL+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(OAUTH_REDIRECT);
+ location.assign(url);
+}
+async function handleOAuthCallback(url){
+ const parsed=new URL(url);const params=new URLSearchParams(parsed.hash.slice(1)||parsed.search.slice(1));
+ const error=params.get('error_description')||params.get('error');if(error)throw Error(error);
+ const code=params.get('code');
+ if(code){
+  const response=await fetch(SB_URL+'/auth/v1/token?grant_type=pkce',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({auth_code:code,code_verifier:localStorage.getItem('roglex_admin_code_verifier')})});
+  const data=await response.json();if(!response.ok)throw Error(data.msg||data.message||'No se pudo completar el acceso Google.');
+  accessToken=data.access_token;saveRefresh(data.refresh_token);currentUser=data.user;
+ }else{
+  accessToken=params.get('access_token')||'';
+  if(!accessToken)return false;
+  saveRefresh(params.get('refresh_token')||'');
+  const response=await fetch(SB_URL+'/auth/v1/user',{headers:{apikey:SB_KEY,Authorization:'Bearer '+accessToken}});
+  currentUser=await response.json();if(!response.ok)throw Error(currentUser.message||'No se pudo validar la cuenta Google.');
+ }
+ await validateAndOpen();return true;
+}
+function setupNativeCallback(){
+ const capacitor=window.Capacitor;
+ const app=capacitor?.Plugins?.App||capacitor?.registerPlugin?.('App');
+ if(app?.addListener)app.addListener('appUrlOpen',async event=>{
+  if(!event?.url?.startsWith(OAUTH_REDIRECT))return;
+  try{await handleOAuthCallback(event.url)}catch(error){notice('loginMsg',error)}
+ });
+}
+function logout(){
+ accessToken='';currentUser=null;saveRefresh('');$('dashboard').classList.add('hidden');$('logout').classList.add('hidden');$('login').classList.remove('hidden');$('password').value='';$('message').classList.add('hidden');
+}
+function statusPill(status){const cls=['pending','active','approved','rejected','cancelled'].includes(status)?status:'';return '<span class="pill '+cls+'">'+esc(status||'sin estado')+'</span>'}
+async function loadDashboard(){
+ $('refresh').disabled=true;
+ try{
+  const [payments,licenses,testRequests]=await Promise.all([
    api('/rest/v1/rpc/roglex_admin_list_payment_requests',{method:'POST',body:{}}),
    api('/rest/v1/rpc/roglex_admin_list_licenses_v2',{method:'POST',body:{}}),
    api('/rest/v1/rpc/roglex_admin_list_test_access_requests',{method:'POST',body:{}})
   ]);
-  renderRequests(req||[]);renderLicenses(lic||[]);renderTestAccess(test||[]);
-  const pending=(req||[]).filter(x=>x.status==='pending').length;
-  $('summary').innerHTML='<div class="stat"><small>Solicitudes</small><strong>'+req.length+'</strong></div><div class="stat"><small>Pendientes</small><strong>'+pending+'</strong></div><div class="stat"><small>Licencias</small><strong>'+lic.length+'</strong></div><div class="stat"><small>Administrador</small><strong style="font-size:16px">'+esc(user?.email)+'</strong></div>';
- }catch(e){msg(e.message,true)}
+  renderPayments(payments||[]);renderLicenses(licenses||[]);renderTestAccess(testRequests||[]);
+  const pending=(payments||[]).filter(row=>row.status==='pending').length;
+  $('summary').innerHTML='<div class="stat"><span>Solicitudes de pago</span><strong>'+payments.length+'</strong></div><div class="stat"><span>Pendientes</span><strong>'+pending+'</strong></div><div class="stat"><span>Licencias</span><strong>'+licenses.length+'</strong></div><div class="stat"><span>Administrador</span><strong style="font-size:15px">'+esc(currentUser?.email||'Autorizado')+'</strong></div>';
+  $('message').classList.add('hidden');
+ }catch(error){showMessage(error.message,true)}finally{$('refresh').disabled=false}
 }
-async function renderRequests(rows){
- const cards=await Promise.all(rows.map(async x=>{
-  let proof='<p class="muted">Sin comprobante adjunto</p>';
-  if(x.proof_path){
-   let href=String(x.proof_path);
-   if(!href.startsWith('http')){
+async function renderPayments(rows){
+ const html=await Promise.all(rows.map(async row=>{
+  let proof='<p class="muted">Sin comprobante adjunto.</p>';
+  if(row.proof_path){
+   let href=String(row.proof_path);
+   if(!/^https?:\/\//i.test(href)){
     try{const path=href.split('/').map(encodeURIComponent).join('/');const signed=await api('/storage/v1/object/sign/roglex-payment-proofs/'+path,{method:'POST',body:{expiresIn:3600}});href=signed.signedURL||signed.signedUrl||'';if(href.startsWith('/'))href=SB_URL+href}catch{href=''}
    }
-   proof=href?'<p><a href="'+esc(href)+'" target="_blank" rel="noopener">Ver comprobante</a></p>':'<p class="muted">No se pudo abrir el comprobante.</p>';
+   proof=href?'<p><a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">Abrir comprobante</a></p>':'<p class="muted">No se pudo generar el enlace del comprobante.</p>';
   }
-  const actions=x.status==='pending'?'<div class="row"><button class="good" onclick="review(\''+esc(x.id)+'\',\'approved\')">Aprobar pago</button><button class="bad" onclick="review(\''+esc(x.id)+'\',\'rejected\')">Rechazar</button></div>':'';
-  return '<article class="request"><b>'+esc(x.organization_name)+'</b><p>'+esc(x.plan)+' · '+esc(x.billing_period)+' · S/ '+esc(x.amount_pen)+'</p><p>Estado: '+esc(x.status)+' · Pago: '+esc(x.payment_method)+' · Operación: '+esc(x.operation_reference)+'</p>'+proof+actions+'</article>';
+  const actions=row.status==='pending'?'<div class="actions"><button class="approve" type="button" onclick="reviewPayment(\''+esc(row.id)+'\',\'approved\')">Aprobar pago</button><button class="reject" type="button" onclick="reviewPayment(\''+esc(row.id)+'\',\'rejected\')">Rechazar</button></div>':'';
+  return '<article class="item"><b>'+esc(row.organization_name)+'</b><p>'+esc(row.plan)+' · '+esc(row.billing_period)+' · S/ '+esc(row.amount_pen)+'</p><p>Estado: '+statusPill(row.status)+' · Medio: '+esc(row.payment_method)+' · Operación: '+esc(row.operation_reference)+'</p>'+proof+actions+'</article>';
  }));
- $('requests').innerHTML=cards.join('')||'<p class="muted">Todavía no hay solicitudes de pago.</p>';
+ $('requests').innerHTML=html.join('')||'<p class="empty">No hay solicitudes de membresía.</p>';
+}
+function renderTestAccess(rows){
+ $('testAccessRequests').innerHTML=(rows||[]).map(row=>{
+  const actions=row.status==='pending'?'<div class="actions"><button class="approve" type="button" onclick="reviewTestAccess(\''+esc(row.id)+'\',\'approved\')">Autorizar acceso</button><button class="reject" type="button" onclick="reviewTestAccess(\''+esc(row.id)+'\',\'rejected\')">Rechazar</button></div>':'';
+  return '<article class="item"><b>'+esc(row.full_name||row.name||row.email||'Solicitud de acceso')+'</b><p>'+esc(row.email||'')+' · '+statusPill(row.status)+'</p><p>'+esc(row.organization_name||row.company_name||'ROGLEX PRUEBAS')+'</p>'+actions+'</article>';
+ }).join('')||'<p class="empty">No hay solicitudes de acceso a pruebas.</p>';
 }
 function renderLicenses(rows){
- $('licenses').innerHTML=rows.map(x=>{
-  const expiry=x.expires_at?new Date(x.expires_at).toLocaleDateString('es-PE'):'Sin vencimiento';
-  const start=x.starts_at?new Date(x.starts_at).toLocaleDateString('es-PE'):'Pendiente de activación';
-  const statusClass=x.status==='active'?'approved':x.status==='pending'?'pending':'';
-  return '<article class="request"><b>'+esc(x.organization_name)+'</b><p>Plan: '+esc(x.plan)+' · Estado: <span class="tag '+statusClass+'">'+esc(x.status)+'</span></p><p>Usuarios permitidos: '+esc(x.max_users)+' · Inicio: '+esc(start)+' · Vence: '+esc(expiry)+'</p><small>ID de empresa: '+esc(x.organization_id)+'</small><div class="row" style="margin-top:12px"><button class="good" onclick="setLicense(\''+esc(x.organization_id)+'\',\'active\')">Activar</button><button class="secondary" onclick="setLicense(\''+esc(x.organization_id)+'\',\'suspended\')">Suspender</button><button class="bad" onclick="setLicense(\''+esc(x.organization_id)+'\',\'cancelled\')">Cancelar</button></div></article>';
- }).join('')||'<p class="muted">No hay licencias registradas.</p>';
+ $('licenses').innerHTML=(rows||[]).map(row=>{
+  const start=row.starts_at?new Date(row.starts_at).toLocaleDateString('es-PE'):'Pendiente';
+  const end=row.expires_at?new Date(row.expires_at).toLocaleDateString('es-PE'):'Sin vencimiento';
+  return '<article class="item"><b>'+esc(row.organization_name||'Empresa')+'</b><p>Plan: '+esc(row.plan)+' · '+statusPill(row.status)+'</p><p>Usuarios: '+esc(row.max_users)+' · Inicio: '+esc(start)+' · Vence: '+esc(end)+'</p><small>ID: '+esc(row.organization_id)+'</small><div class="actions"><button class="approve" type="button" onclick="setLicense(\''+esc(row.organization_id)+'\',\'active\')">Activar</button><button class="secondary" type="button" onclick="setLicense(\''+esc(row.organization_id)+'\',\'suspended\')">Suspender</button><button class="reject" type="button" onclick="setLicense(\''+esc(row.organization_id)+'\',\'cancelled\')">Cancelar</button></div></article>';
+ }).join('')||'<p class="empty">No hay licencias registradas.</p>';
 }
-async function review(id,decision){
+async function reviewPayment(id,decision){
  const note=prompt(decision==='approved'?'Nota de aprobación (opcional):':'Motivo del rechazo:','');if(note===null)return;
- try{const result=await api('/rest/v1/rpc/roglex_admin_review_payment',{method:'POST',body:{p_payment_id:id,p_decision:decision,p_note:note}});if(decision==='approved'&&result?.license_key){msg('Pago aprobado. CÓDIGO DE LICENCIA: '+result.license_key+' — Entrégalo al cliente para activar su licencia.')}else{msg('Solicitud rechazada correctamente.')}await refresh()}catch(e){msg(e.message,true)}
-}
-async function setLicense(org,status){
- if(!confirm('¿Confirmas el cambio de licencia a '+status+'?'))return;
- try{await api('/rest/v1/rpc/roglex_admin_set_license_status',{method:'POST',body:{p_organization_id:org,p_status:status}});msg('Licencia actualizada.');await refresh()}catch(e){msg(e.message,true)}
+ try{const result=await api('/rest/v1/rpc/roglex_admin_review_payment',{method:'POST',body:{p_payment_id:id,p_decision:decision,p_note:note}});if(decision==='approved'&&result?.license_key)showMessage('Pago aprobado. Código de licencia: '+result.license_key);else showMessage('Solicitud procesada.');await loadDashboard()}catch(error){showMessage(error.message,true)}
 }
 async function reviewTestAccess(id,decision){
- const note=prompt('Nota para la solicitud (opcional):','');if(note===null)return;
- try{await api('/rest/v1/rpc/roglex_admin_review_test_access',{method:'POST',body:{p_request_id:id,p_decision:decision,p_note:note}});msg('Solicitud procesada.');await refresh()}catch(e){msg(e.message,true)}
+ const note=prompt('Nota para esta solicitud (opcional):','');if(note===null)return;
+ try{await api('/rest/v1/rpc/roglex_admin_review_test_access',{method:'POST',body:{p_request_id:id,p_decision:decision,p_note:note}});showMessage('Solicitud de prueba procesada.');await loadDashboard()}catch(error){showMessage(error.message,true)}
 }
-$('password').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
-registerNativeOAuthListener();
-(async function restoreSession(){
+async function setLicense(org,status){
+ if(!confirm('¿Confirmas cambiar el estado de la licencia a '+status+'?'))return;
+ try{await api('/rest/v1/rpc/roglex_admin_set_license_status',{method:'POST',body:{p_organization_id:org,p_status:status}});showMessage('Licencia actualizada.');await loadDashboard()}catch(error){showMessage(error.message,true)}
+}
+$('loginForm').addEventListener('submit',emailLogin);
+$('googleLogin').addEventListener('click',googleLogin);
+$('logout').addEventListener('click',logout);
+$('refresh').addEventListener('click',loadDashboard);
+$('password').addEventListener('keydown',event=>{if(event.key==='Enter')$('loginForm').requestSubmit()});
+setupNativeCallback();
+(async()=>{
  try{
-  if(location.hash.includes('access_token=')){await completeOAuthCallback(location.href);history.replaceState(null,'',location.pathname)}
-  else if(refreshToken){await refreshAuthToken();await enterDashboard()}
- }catch(e){showError('loginMsg',e)}
+  if(location.hash.includes('access_token=')||location.search.includes('code=')){await handleOAuthCallback(location.href);history.replaceState(null,'',location.pathname)}
+  else if(refreshToken){await refreshAuth();await validateAndOpen()}
+ }catch(error){notice('loginMsg',error)}
 })();
-</script></body></html>
+</script>
+</body>
+</html>
