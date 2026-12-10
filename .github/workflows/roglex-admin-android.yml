@@ -35,7 +35,7 @@ jobs:
           if (source !== packaged) throw new Error('Las copias web de ROGLEX Admin no coinciden.');
           if (config.appId !== 'com.roglex.admin.official') throw new Error('El identificador Android oficial cambió.');
           if (!/<title>ROGLEX Admin<\/title>/.test(packaged)) throw new Error('No se encontró el título de ROGLEX Admin.');
-          const scripts = [...packaged.matchAll(/<script[^>]*>([\\s\\S]*?)<\/script>/gi)];
+          const scripts = [...packaged.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)];
           if (!scripts.length) throw new Error('No se encontró JavaScript en ROGLEX Admin.');
           for (const match of scripts) new Function(match[1]);
           console.log('ROGLEX Admin OK:', crypto.createHash('sha256').update(packaged).digest('hex'));
