@@ -76,7 +76,7 @@ async function refresh(){
  try{
   const [req,lic,test]=await Promise.all([
    api('/rest/v1/rpc/roglex_admin_list_payment_requests',{method:'POST',body:{}}),
-   api('/rest/v1/rpc/roglex_admin_list_licenses',{method:'POST',body:{}}),
+   api('/rest/v1/rpc/roglex_admin_list_licenses_v2',{method:'POST',body:{}}),
    api('/rest/v1/rpc/roglex_admin_list_test_access_requests',{method:'POST',body:{}})
   ]);
   renderRequests(req||[]);renderLicenses(lic||[]);renderTestAccess(test||[]);
@@ -100,10 +100,12 @@ async function renderRequests(rows){
  $('requests').innerHTML=cards.join('')||'<p class="muted">Todavía no hay solicitudes de pago.</p>';
 }
 function renderLicenses(rows){
- $('licenses').innerHTML=rows.map(x=>'<article class="request"><b>'+esc(x.plan)+'</b><p>Empresa: '+esc(x.organization_id)+' · Estado: '+esc(x.status)+' · Usuarios: '+esc(x.max_users)+'</p><div class="row"><button class="good" onclick="setLicense(\''+esc(x.organization_id)+'\',\'active\')">Activar</button><button class="secondary" onclick="setLicense(\''+esc(x.organization_id)+'\',\'suspended\')">Suspender</button><button class="bad" onclick="setLicense(\''+esc(x.organization_id)+'\',\'cancelled\')">Cancelar</button></div></article>').join('')||'<p class="muted">No hay licencias registradas.</p>';
-}
-function renderTestAccess(rows){
- $('testAccessRequests').innerHTML=rows.map(x=>'<article class="request"><b>'+esc(x.full_name)+'</b><p>'+esc(x.email)+' · '+esc(x.phone)+'</p><p>'+esc(x.reason)+'</p><span class="tag">'+esc(x.status)+'</span>'+(x.status==='pending'?'<div class="row"><button class="good" onclick="reviewTestAccess(\''+esc(x.id)+'\',\'approved\')">Autorizar</button><button class="bad" onclick="reviewTestAccess(\''+esc(x.id)+'\',\'rejected\')">Rechazar</button></div>':'')+'</article>').join('')||'<p class="muted">No hay solicitudes de prueba.</p>';
+ $('licenses').innerHTML=rows.map(x=>{
+  const expiry=x.expires_at?new Date(x.expires_at).toLocaleDateString('es-PE'):'Sin vencimiento';
+  const start=x.starts_at?new Date(x.starts_at).toLocaleDateString('es-PE'):'Pendiente de activación';
+  const statusClass=x.status==='active'?'approved':x.status==='pending'?'pending':'';
+  return '<article class="request"><b>'+esc(x.organization_name)+'</b><p>Plan: '+esc(x.plan)+' · Estado: <span class="tag '+statusClass+'">'+esc(x.status)+'</span></p><p>Usuarios permitidos: '+esc(x.max_users)+' · Inicio: '+esc(start)+' · Vence: '+esc(expiry)+'</p><small>ID de empresa: '+esc(x.organization_id)+'</small><div class="row" style="margin-top:12px"><button class="good" onclick="setLicense(\\''+esc(x.organization_id)+'\\',\\'active\\')">Activar</button><button class="secondary" onclick="setLicense(\\''+esc(x.organization_id)+'\\',\\'suspended\\')">Suspender</button><button class="bad" onclick="setLicense(\\''+esc(x.organization_id)+'\\',\\'cancelled\\')">Cancelar</button></div></article>';
+ }).join('')||'<p class="muted">No hay licencias registradas.</p>';
 }
 async function review(id,decision){
  const note=prompt(decision==='approved'?'Nota de aprobación (opcional):':'Motivo del rechazo:','');if(note===null)return;
