@@ -69,7 +69,8 @@ async function completeOAuthCallback(callbackUrl){
  await enterDashboard();return true;
 }
 function registerNativeOAuthListener(){
- const app=window.Capacitor?.Plugins?.App;
+ const cap=window.Capacitor;
+ const app=cap?.registerPlugin?.('App')||cap?.Plugins?.App;
  if(!app?.addListener)return;
  app.addListener('appUrlOpen',async event=>{
   if(!event?.url?.startsWith(ADMIN_OAUTH_REDIRECT))return;
