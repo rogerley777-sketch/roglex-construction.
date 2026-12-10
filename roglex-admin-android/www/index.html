@@ -51,10 +51,32 @@ async function api(path,options={}){
  const raw=await r.text();let data;try{data=raw?JSON.parse(raw):null}catch{data=raw}
  if(!r.ok)throw Error(data?.message||data?.hint||data?.details||raw||'Error de conexión');return data;
 }
+const ADMIN_OAUTH_REDIRECT='com.roglex.admin.official://auth/callback';
 function loginWithGoogle(){
- const redirect=encodeURIComponent(location.origin+location.pathname);
+ const redirect=encodeURIComponent(ADMIN_OAUTH_REDIRECT);
  location.href=SB_URL+'/auth/v1/authorize?provider=google&redirect_to='+redirect;
 }
+async function completeOAuthCallback(callbackUrl){
+ const parsed=new URL(callbackUrl);
+ const params=new URLSearchParams(parsed.hash.slice(1)||parsed.search.slice(1));
+ if(params.has('error_description')||params.has('error'))throw Error(params.get('error_description')||params.get('error'));
+ const access=params.get('access_token');
+ if(!access)return false;
+ token=access;refreshToken=params.get('refresh_token')||'';
+ if(refreshToken)localStorage.setItem('roglex_admin_refresh',refreshToken);
+ const r=await fetch(SB_URL+'/auth/v1/user',{headers:{apikey:SB_KEY,Authorization:'Bearer '+token}});
+ user=await r.json();if(!r.ok)throw Error(user.message||'No se pudo validar Google');
+ await enterDashboard();return true;
+}
+function registerNativeOAuthListener(){
+ const app=window.Capacitor?.Plugins?.App;
+ if(!app?.addListener)return;
+ app.addListener('appUrlOpen',async event=>{
+  if(!event?.url?.startsWith(ADMIN_OAUTH_REDIRECT))return;
+  try{await completeOAuthCallback(event.url)}catch(e){showError('loginMsg',e)}
+ });
+}
+
 async function login(){
  const button=document.querySelector('#login .primary-login');button.disabled=true;
  try{
@@ -120,14 +142,11 @@ async function reviewTestAccess(id,decision){
  try{await api('/rest/v1/rpc/roglex_admin_review_test_access',{method:'POST',body:{p_request_id:id,p_decision:decision,p_note:note}});msg('Solicitud procesada.');await refresh()}catch(e){msg(e.message,true)}
 }
 $('password').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
+registerNativeOAuthListener();
 (async function restoreSession(){
  try{
-  const hash=new URLSearchParams(location.hash.slice(1));
-  if(hash.get('access_token')){
-   token=hash.get('access_token');refreshToken=hash.get('refresh_token')||'';if(refreshToken)localStorage.setItem('roglex_admin_refresh',refreshToken);
-   const r=await fetch(SB_URL+'/auth/v1/user',{headers:{apikey:SB_KEY,Authorization:'Bearer '+token}});user=await r.json();if(!r.ok)throw Error(user.message||'No se pudo validar Google');
-   history.replaceState(null,'',location.pathname);await enterDashboard();
-  }else if(refreshToken){await refreshAuthToken();await enterDashboard()}
+  if(location.hash.includes('access_token=')){await completeOAuthCallback(location.href);history.replaceState(null,'',location.pathname)}
+  else if(refreshToken){await refreshAuthToken();await enterDashboard()}
  }catch(e){showError('loginMsg',e)}
 })();
 </script></body></html>
