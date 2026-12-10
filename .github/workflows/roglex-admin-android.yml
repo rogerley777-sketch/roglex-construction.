@@ -24,6 +24,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Validar integridad del Admin antes de compilar
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const crypto = require('node:crypto');
+          const source = fs.readFileSync('roglex-admin/index.html', 'utf8');
+          const packaged = fs.readFileSync('roglex-admin-android/www/index.html', 'utf8');
+          const config = JSON.parse(fs.readFileSync('roglex-admin-android/capacitor.config.json', 'utf8'));
+          if (source !== packaged) throw new Error('Las copias web de ROGLEX Admin no coinciden.');
+          if (config.appId !== 'com.roglex.admin.official') throw new Error('El identificador Android oficial cambió.');
+          if (!/<title>ROGLEX Admin<\\/title>/.test(packaged)) throw new Error('No se encontró el título de ROGLEX Admin.');
+          const scripts = [...packaged.matchAll(/<script[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+          if (!scripts.length) throw new Error('No se encontró JavaScript en ROGLEX Admin.');
+          for (const match of scripts) new Function(match[1]);
+          console.log('ROGLEX Admin OK:', crypto.createHash('sha256').update(packaged).digest('hex'));
+          NODE
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
