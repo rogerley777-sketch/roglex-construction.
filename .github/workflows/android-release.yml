@@ -63,13 +63,16 @@ jobs:
           test -n "$RUN_ID" && test "$RUN_ID" != "null"
           echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
 
-      - name: Descargar el APK de la compilación aprobada
-        uses: actions/download-artifact@v4
-        with:
-          name: ROGLEX-V1773-debug-APK
-          path: input
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          run-id: ${{ steps.source.outputs.run_id }}
+      - name: Descargar el APK de la compilación aprobada desde la release de pruebas
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p input
+          TAG="roglex-android-debug-${{ steps.source.outputs.run_id }}"
+          gh release download "$TAG" --pattern "app-debug.apk" --dir input
+          test -s input/app-debug.apk
 
       - name: Firmar y verificar APK con la clave protegida
         env:
